@@ -1,0 +1,86 @@
+# Build decisions and open items
+
+Every judgement call made while building the portfolio (from the build ledger), in order, with what it costs if wrong. Then the minor review findings left for later.
+
+## Decisions
+
+- Setup: Ruling: no commits and no pushes (Vidal's instruction in chat, 2026-12-13) — every plan "Commit" step is skipped, and task-start/task-done can't run because they need a commit — cost if wrong: none, history can be committed later in one go.
+- Setup: Ruling: completion lines are written by hand in the same format (BASE..HEAD = "uncommitted"); test logs live in this workspace — cost if wrong: weaker audit trail.
+- Setup: Ruling: "initialize a git hub repo" read as a local `git init -b main`; creating the GitHub repo waits for Task 17's go-ahead — cost if wrong: Vidal creates it, or asks me to.
+- Setup: Ruling: working on unborn `main` is fine because nothing is ever committed — cost if wrong: none.
+- Task 1: Ruling: create-next-app won't scaffold into a non-empty folder — scaffolded in the scratchpad and copied in — cost if wrong: none
+- Task 1: Ruling: @types/node bumped ^20→^24 to satisfy vitest 5 peers (runtime is Node 24) — cost if wrong: none
+- Task 1: Ruling: cacheComponents/partialPrefetching set false; Next 16 docs say dynamicParams is unavailable with them, and the site is fully static — cost if wrong: lose Activity state preservation (unused)
+- Task 1: Ruling: added a unit smoke test asserting every §6 colour token is in globals.css (the plan named the file, not its content) — cost if wrong: none
+- Task 1: Ruling: removed the scaffold's unused public/*.svg — cost if wrong: none
+- Task 2: Ruling: added tests for solo roles, unknown slug and screenshot srcs (spec §9/§10 facts the plan's list didn't pin) — cost if wrong: none
+- Task 2: Ruling: hero.name stored as 'Vidal Deo' (shown uppercase via CSS) so screen readers say the name, not letters — cost if wrong: none
+- Task 2: Ruling: Lost & Found numbers = 4 signals, 50 CLIP candidates, 17 tests, 1 patent (from README); Smart Agri/L&F hostedOrTeam = 'Runs locally (demo)' — cost if wrong: copy tweak
+- Task 3: Ruling: the build type-checks test files, so e2e RED was taken after the pure motion.ts went green (the toggle missing = the right failure) — cost if wrong: none
+- Task 3: Ruling: MotionToggle keeps a constant accessible name 'Motion' and carries state in aria-pressed (visible text shows on/off); a changing name plus aria-pressed is an a11y anti-pattern — cost if wrong: none
+- Task 3: Ruling: a <head> init script sets html[data-motion] before paint (useSyncExternalStore; server snapshot = on) so reduced-motion users never see a flash; <html> gets suppressHydrationWarning — cost if wrong: none
+- Task 3: Ruling: globals.css stops all CSS animations and transitions under html[data-motion=off] — cost if wrong: none
+- Task 4: Ruling: a single Motion toggle (fixed bottom-right, reachable from the footer too), not a second copy in the footer; two identical toggles would double-announce and make 'Motion' ambiguous — cost if wrong: add a footer copy
+- Task 4: Ruling: added tests for the wordmark/anchor hrefs and the footer links (spec §6 global elements) — cost if wrong: none
+- Task 4: Ruling: the progress-bar test injects a 5000px spacer, since the home page is still short — cost if wrong: none
+- Task 5: Ruling: added tests for grid-cell centring and for scatter keeping homes (they pin the plan's formulas) — cost if wrong: none
+- Task 6: Ruling: added tests for the hero CTAs/badge, the static spoken roles and that the roller actually cycles with motion on — cost if wrong: none
+- Task 6: Ruling: dots drawn in 16 batches (colour × 8 alpha levels) and the loop sleeps once settled with no pointer, for performance — cost if wrong: slightly coarser alpha
+- Task 6: Ruling: on mobile the portrait sits top-centre at 50% opacity with the text below (pt 58vw) — cost if wrong: layout tweak
+- Task 6: Ruling: added .claude/launch.json (dev on :3000) to eyeball the hero; verified the dots fly in, scatter near the cursor and settle into a readable face
+- Task 7: Ruling: parseMetric also returns null when the suffix contains a digit ('2 → 1'), so arrows and ranges fade in instead of counting oddly — cost if wrong: none
+- Task 7: Ruling: added a server-HTML test for the sr-only final values (§12 + Review Focus 4) — cost if wrong: none
+- Task 8: Ruling: the failed-request check ignores resourceType 'fetch' (Next prefetches /work/* routes that land in Task 12); images, scripts and documents are still checked — cost if wrong: a failing fetch slips through until Task 16's sweep
+- Task 8: Ruling: replaced the networkidle wait with 'first screenshot loaded + 1.5s', since prefetch keeps the network busy — cost if wrong: none
+- Task 8: Ruling: added a desktop test that the section pins and the track moves left on scroll — cost if wrong: none
+- Task 9: Ruling: 'fades up' is a CSS scroll-driven animation (.fade-up, animation-timeline: view()) instead of JS; browsers without support just show the card, and motion off disables it — cost if wrong: no fade in Firefox
+- Task 9: Ruling: the what-I-do h2 is the mono label (the spec gives no title); tabs also take Home/End — cost if wrong: none
+- Task 10: Ruling: the pointer 'push' is a static circle moved with setPosition and setVelocity (no MouseConstraint, which would hijack page scrolling); the box keeps touch-action pan-y — cost if wrong: balls can't be grabbed, only pushed
+- Task 11: Ruling: added clipboard tests for the happy path and the textarea clean-up, and e2e tests for the journey (reduced = all reached; desktop = lights up on scroll) — cost if wrong: none
+- Task 11: Ruling: journey steps render data-reached=true in the server HTML (no-JS and reduced users see the full line); motion-on resets them on hydrate — cost if wrong: none
+- Task 11: Ruling: the copy feedback lives in a role=status live region next to the button, which keeps its '[ copy ]' name — cost if wrong: none
+- Task 12: Ruling: mdx-components.tsx lives in src/ (Next docs: inside src when a src dir is used), not the repo root the plan named — cost if wrong: none
+- Task 12: Ruling: Highlight/Architecture are passed per page via <Body components>, so they can bind the project; the global map has Section, PainFix, Results — cost if wrong: none
+- Task 12: Ruling: the meta cell reads 'Team' when myPart is set (ETAFlow), otherwise 'Hosted on' — cost if wrong: copy tweak
+- Task 12: Ruling: the ResearchConnect results note the live showcase runs on a 20,000-paper subset of the 58K+ corpus (README), to avoid overclaiming — cost if wrong: none
+- Task 12: Ruling: MDX drafts leave TODO(vidal) for the lessons (ETAFlow, Smart Agri, L&F) and L&F's 'Next'; 'Next' for the others comes from README roadmap/future-scope sections — cost if wrong: Task 17 lists them for Vidal
+- Task 12: Ruling: added tests for the RC live link + 4 real images, the Smart Agri placeholders, and the All-work link — cost if wrong: none
+- Task 13: Ruling: Diagram gained a 'summary' field (used as the svg aria-label), since the plan required an aria-label but gave it no data source — cost if wrong: none
+- Task 13: Ruling: <Architecture> is wired globally in src/mdx-components.tsx; the per-page null stub was removed — cost if wrong: none
+- Task 13: Ruling: diagrams live in src/content/architecture/*.ts plus an index.ts map; node fade-in hides only under html[data-motion=on] so no-JS readers still see them — cost if wrong: none
+- Task 13: Ruling: extra unit tests for the vertical edge cases and nodes outside the view box — cost if wrong: none
+- Task 14: Ruling: used React 19.3's <ViewTransition name share='morph' default='none'> (built into Next 16, per its docs; no config). React only sets view-transition-name while a transition runs, so the plan's 'computed name at rest' assertion was replaced by counting document.startViewTransition calls on card → case-study navigation — cost if wrong: the test proves a transition ran, not the morph's look
+- Task 14: Ruling: motion off sets view-transition animation durations to 0; case-study <main> gets a 200ms page-in fade — cost if wrong: none
+- Task 15: Ruling: OG images and the favicon use Space Grotesk WOFF from @fontsource/space-grotesk (devDependency, read from node_modules at build); Satori can't read WOFF2 and next/font files aren't readable at build — cost if wrong: none
+- Task 15: Ruling: icon is 64×64 (sharper on high-DPI tabs); the scaffold favicon.ico was removed so it doesn't shadow it — cost if wrong: none
+- Task 15: Ruling: extra tests check that the OG image URLs return 200 image/png and that a favicon link exists — cost if wrong: none
+- Task 16: Ruling: axe flagged text caught mid-fade on a phone; text blocks (PainFix, CaseNumbers values, the patent card) now use .rise (translate only), and fade-up is kept for images — cost if wrong: slightly less fade on text
+- Task 16: Ruling: lhci's chrome-launcher can't spawn Chrome in this sandbox (spawn UNKNOWN); added scripts/lighthouse.mjs (npm run lighthouse), which runs Lighthouse over CDP on Playwright's headless Chromium with the same thresholds; lighthouserc.json is kept for normal environments — cost if wrong: two ways to run the same gate
+- Task 16: Ruling: <Analytics /> renders only when VERCEL is set, since /_vercel/insights/script.js 404s anywhere else (it broke the request checks and best-practices) — cost if wrong: no analytics on non-Vercel hosts
+- Task 16: Ruling: @vercel/analytics is a runtime dependency, not a dev one — cost if wrong: none
+- Task 17: Ruling: added check:todos and check:launch npm scripts; README rewritten for maintaining the site — cost if wrong: none
+- Final: Ruling: #19 ETAFlow 'Teammates owned model training and pipeline automation' stands — README §12: Member 1 model training, Member 2 automation, Member 3 deployment — cost if wrong: none
+- Final: Ruling: #9 the fetch exemption in work.spec was my own Task 8 ruling and has expired now that all routes exist; removing it as part of C2's test changes — cost if wrong: none
+- Final: Ruling: card width = min(46vw, 620px, (100svh − 430px)·1.6); pin only at min-height 640px, with a 2-column grid below that; section and card padding tightened; description line-clamped to 2 lines — cost if wrong: smaller cards on short screens
+- Final: Ruling: removed the expired fetch exemption from work.spec (all routes exist) — 'no image, script or document request fails' still GREEN
+- Final: Ruling: added src/lib/lenis.ts (a shared Lenis handle plus scrollToY) so components can jump the page without Lenis animating back — cost if wrong: none
+- Final: Ruling: I4 (nav from a case study to #contact/#about missing by the pin distance) does not reproduce on next start at 1440×900 or 1366×657, even at 6× CPU throttle (8/8 pass, repeat-each 2); it's dev-only (StrictMode re-runs effects and rebuilds the pin after the hash scroll). No code change; tests/e2e/navigation.spec.ts stays as a throttled regression guard — cost if wrong: on some real device the jump lands off by the pin distance
+
+## Minor findings deferred (not fixed yet)
+
+- #7 turning Motion back on mid-page loses the reader's place (pin spacer re-inserted above)
+- #8 TODO(vidal) renders as visible text until filled; no prebuild guard (check:launch is manual)
+- #10 DotPortrait cleanup race — onload/setTimeout fallback not cancelled (Safari)
+- #11 touch-drag scatter barely works on phones (pointercancel)
+- #12 mobile hero label sits on bright shoulder dots
+- #13 'Press Ctrl+C' shown on macOS and phones too
+- #14 diagram boxes hidden until JS runs when motion is on
+- #15 the physics loop never sleeps while visible
+- #16 assets/photo.webp not gitignored; partial phone digits in two test files
+- #17 scripts import lighthouse and sharp without declaring them; @types/* in dependencies
+- #20 view-transition morph not checked by eye; Safari/Firefox not tested
+- #21 MotionToggle visible text vs accessible name (label-in-name nit)
+
+## Final test results
+
+- suite after fix pass — typecheck + lint clean, vitest 48/48, playwright 173 passed 76 skipped, lighthouse / 100·100·100·100, /work/research-connect-ai 99·100·100·100 (logs: final-suite.log, final-lh.log)
