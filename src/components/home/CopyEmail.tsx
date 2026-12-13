@@ -1,0 +1,41 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import { copyText } from '@/lib/clipboard';
+
+export function CopyEmail({ email }: { email: string }) {
+  const emailRef = useRef<HTMLAnchorElement>(null);
+  const [status, setStatus] = useState<'' | 'copied' | 'failed'>('');
+  const timer = useRef<number | undefined>(undefined);
+
+  const onCopy = async () => {
+    const result = await copyText(email);
+    setStatus(result);
+    if (result === 'failed' && emailRef.current) {
+      // Select the address so the visitor can copy it by hand.
+      window.getSelection()?.selectAllChildren(emailRef.current);
+    }
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setStatus(''), result === 'copied' ? 2000 : 6000);
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-line py-2 pr-2 pl-5">
+        <a ref={emailRef} href={`mailto:${email}`} className="truncate text-lg hover:text-accent md:text-2xl">
+          {email}
+        </a>
+        <button
+          type="button"
+          onClick={onCopy}
+          className="shrink-0 rounded-full px-3 py-1.5 font-mono text-xs text-accent hover:bg-accent hover:text-accent-ink"
+        >
+          [ copy ]
+        </button>
+      </div>
+      <span role="status" aria-live="polite" className="font-mono text-xs text-muted">
+        {status === 'copied' ? 'Copied ✓' : status === 'failed' ? 'Press Ctrl+C' : ''}
+      </span>
+    </div>
+  );
+}
