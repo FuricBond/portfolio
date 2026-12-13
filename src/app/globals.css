@@ -1,0 +1,286 @@
+@import "tailwindcss";
+
+/* Design tokens (spec §6). Dark-only. */
+:root {
+  --bg: #07060b;
+  --surface: #0d0b14;
+  --text: #eceaf5;
+  --muted: rgba(236, 234, 245, 0.58);
+  --line: rgba(236, 234, 245, 0.12);
+  --accent: #a07bff;
+  --accent-ink: #0c0618;
+  --ok: #35d07f;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-ok: var(--ok);
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Motion off (OS setting or the toggle): stop CSS loops and transitions everywhere. */
+html[data-motion='off'] {
+  scroll-behavior: auto;
+}
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Role roller: each new role slides up into its masked line. */
+@keyframes role-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.role-in {
+  animation: role-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Work track: swipe with snap on phones, a sideways row on desktop (moved by GSAP), a stack with motion off. */
+.work-track {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1.25rem;
+  padding-bottom: 0.5rem;
+  scrollbar-width: none;
+}
+.work-track > * {
+  flex: 0 0 85%;
+  scroll-snap-align: start;
+}
+@media (min-width: 768px) {
+  .work-track {
+    gap: 1.75rem;
+    overflow: visible;
+    scroll-snap-type: none;
+    width: max-content;
+  }
+  /* Width also follows the screen height, so a pinned card (16:10 shot + ~230px body) always fits on screen. */
+  .work-track > * {
+    flex: 0 0 min(46vw, 620px, calc((100svh - 430px) * 1.6));
+  }
+}
+/* Too short to pin (matches WorkSection's media query): a plain two-column grid. */
+@media (min-width: 768px) and (max-height: 639.98px) {
+  .work-track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: auto;
+    max-width: 80rem;
+    margin-inline: auto;
+  }
+  .work-track > * {
+    flex: none;
+  }
+  .work-hint {
+    display: none;
+  }
+}
+html[data-motion='off'] .work-track {
+  flex-direction: column;
+  overflow: visible;
+  scroll-snap-type: none;
+  width: auto;
+  max-width: 80rem;
+  margin-inline: auto;
+}
+html[data-motion='off'] .work-track > * {
+  flex: 0 0 auto;
+}
+html[data-motion='off'] .work-hint {
+  display: none;
+}
+
+/* Fade up as an element scrolls into view (scroll-driven; browsers without support just show it). */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Text only rises (no fade), so it never drops below AA contrast mid-animation. */
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  .fade-up {
+    animation: fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+  .rise {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+}
+html[data-motion='off'] .fade-up,
+html[data-motion='off'] .rise {
+  animation: none !important;
+}
+
+/* Violet glow card (patent spotlight). */
+.glow-card {
+  background: linear-gradient(160deg, rgba(160, 123, 255, 0.1), transparent 60%), var(--surface);
+  box-shadow: 0 0 80px rgba(160, 123, 255, 0.15);
+}
+
+/* Tech-stack balls: shaded to look 3D. */
+.ball {
+  background: radial-gradient(circle at 35% 30%, #2a2340, #120f1c 70%);
+  border: 1px solid rgba(160, 123, 255, 0.3);
+  box-shadow: inset -8px -8px 18px rgba(0, 0, 0, 0.5);
+  padding: 6px;
+}
+
+/* Journey timeline dots: hollow until the line reaches them. */
+.journey-step::before {
+  content: '';
+  position: absolute;
+  left: calc(-3rem + 1.5px);
+  top: 0.2rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  border: 3px solid var(--accent);
+  background: var(--bg);
+  transition: background-color 0.3s ease;
+}
+.journey-step[data-reached='true']::before {
+  background: var(--accent);
+}
+
+/* Architecture diagrams (case studies). */
+.dia text {
+  font-family: var(--font-sans);
+  fill: var(--text);
+  font-size: 13px;
+}
+.dia .sm {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--muted);
+}
+.dia .bx {
+  fill: #0f0c19;
+  stroke: rgba(236, 234, 245, 0.22);
+}
+.dia .bx.ac {
+  fill: rgba(160, 123, 255, 0.1);
+  stroke: var(--accent);
+}
+.dia .zone {
+  fill: none;
+  stroke: rgba(236, 234, 245, 0.18);
+  stroke-dasharray: 3 5;
+}
+.dia .ln {
+  fill: none;
+  stroke: rgba(160, 123, 255, 0.75);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 6;
+  animation: flow 1.2s linear infinite;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+.dia .node {
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+  transform-box: fill-box;
+}
+html[data-motion='on'] .dia:not(.in) .node {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* Card → case-study screenshot morph (React <ViewTransition share="morph">). */
+::view-transition-group(.morph) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+@keyframes via-blur {
+  30% {
+    filter: blur(3px);
+  }
+}
+html[data-motion='off']::view-transition-group(*),
+html[data-motion='off']::view-transition-old(*),
+html[data-motion='off']::view-transition-new(*) {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+
+/* Case-study pages fade in; this is all browsers without view transitions get. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+.page-in {
+  animation: page-in 200ms ease-out;
+}
+
+/* Small monospace labels like "02 / selected_work". */
+.label-mono {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  font-size: 0.78rem;
+}
