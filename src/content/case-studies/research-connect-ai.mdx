@@ -1,0 +1,39 @@
+<Section n="01" id="problem" title="Research admin is scattered.">
+  <PainFix pain="Calls for papers live on dozens of different sites." fix="I ingest them from WikiCFP, with papers from OpenAlex and Crossref, into one de-duplicated database." />
+  <PainFix pain="Keyword search misses work described in other words." fix="Full-text search and meaning-based vector search run side by side, then get fused." />
+  <PainFix pain="It's hard to tell whether a venue is predatory." fix="An evidence-based risk score that says 'insufficient evidence' instead of guessing 'safe'." />
+  <PainFix pain="Deadlines come in local time, UTC, AoE, or no time zone at all." fix="Everything is normalised to UTC. Ambiguous dates are flagged, never guessed." />
+</Section>
+
+<Section n="02" id="how-it-works" title="Two searches, one honest ranking.">
+
+Every query runs two searches at once: PostgreSQL full-text search over titles and abstracts, and a vector search over MiniLM embeddings stored in pgvector.
+
+**Reciprocal Rank Fusion** merges the two ranked lists, so I never have to calibrate two different score scales. A hybrid ranker then scores each result from weighted signals and explains the breakdown. Ingestion and embedding run offline, never inside a request.
+
+<Architecture slug="research-connect-ai" />
+
+</Section>
+
+<Section n="03" id="highlights" title="The three smartest parts.">
+  <Highlight kicker="Explainable ranking" title="Every result says why it's there." image={0}>
+    The score is a sum of weighted signals, so each signal's share is exact. A **Why this result?** panel shows the breakdown. Same inputs, same answer, every time.
+  </Highlight>
+  <Highlight kicker="Venue risk" title="Honest about what it doesn't know." image={1}>
+    Evidence on both sides is weighed into low, moderate or high risk, or **insufficient evidence**. Thirteen safety rules stop false alarms: a big publisher, a shared host or a fee is not evidence on its own.
+  </Highlight>
+  <Highlight kicker="Beyond search" title="A full research workspace." image={2}>
+    Saved calls move from **saved → applied → accepted**, with a calendar and iCal export. Verified faculty post openings; students apply and see a fit score.
+  </Highlight>
+</Section>
+
+<Section n="04" id="results" title="What came out of it.">
+<Results>
+
+- **Live** on Vercel (frontend) and Railway (API and database). The public showcase runs on a 20,000-paper subset of the 58K+ corpus.
+- CI runs unit, browser, accessibility and visual-regression tests (pytest, Vitest, Playwright, axe-core).
+- **Lesson:** fusing ranked lists beats trying to make two different score scales agree.
+- **Next:** evaluate retrieval against relevance judgements from researchers outside the project, and add more call-for-papers sources.
+
+</Results>
+</Section>

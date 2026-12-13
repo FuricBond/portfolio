@@ -1,0 +1,39 @@
+<Section n="01" id="problem" title="An ETA is only useful if it ships.">
+  <PainFix pain="Promising too short an ETA means late, cold food, cancellations and refunds." fix="The team's model predicts at checkout, from booking-time data only." />
+  <PainFix pain="Many ETA models 'cheat' with data that only exists after the order is placed." fix="The API rejects post-booking fields with HTTP 400, so leakage can't creep back in." />
+  <PainFix pain="Storing AWS keys in CI is a security risk." fix="GitHub Actions assumes an AWS role through OIDC. No keys are stored anywhere." />
+  <PainFix pain="Models can degrade quietly once they're live." fix="Prometheus and Grafana watch latency, errors, predicted ETA and drift." />
+</Section>
+
+<Section n="02" id="how-it-works" title="From git push to a monitored server.">
+
+On every push, GitHub Actions runs ruff, **111 tests**, batch inference, a latency benchmark and a fairness audit. If everything passes, the deploy workflow assumes an AWS role through OIDC, pushes the Docker image to ECR and the compose bundle to S3, then uses **SSM Run Command** to update the EC2 server.
+
+On the server, Docker Compose runs the FastAPI app (API, docs and dashboard on one port) next to Prometheus and Grafana.
+
+<Architecture slug="etaflow" />
+
+</Section>
+
+<Section n="03" id="highlights" title="What I built.">
+  <Highlight kicker="Infrastructure as code" title="One template, the whole AWS setup." image={0}>
+    Every AWS resource is defined in **one CloudFormation template**. The app, Prometheus and Grafana run with Docker Compose on a single EC2 server in Mumbai (ap-south-1).
+  </Highlight>
+  <Highlight kicker="CI/CD" title="Deploys with no stored keys." image={1}>
+    The deploy workflow only runs after CI is green. It authenticates through **OIDC**, ships to ECR and S3, and rolls out through SSM, so no SSH keys or AWS secrets live in the repo.
+  </Highlight>
+  <Highlight kicker="Monitoring" title="Watching the model in production." image={2}>
+    The FastAPI service exposes Prometheus metrics. A provisioned Grafana dashboard tracks **latency, errors, predicted ETA and drift** for the live model.
+  </Highlight>
+</Section>
+
+<Section n="04" id="results" title="What came out of it.">
+<Results>
+
+- The team's Random Forest reached an **MAE of 6.14 minutes** on 7,793 held-out orders (the mean baseline was 7.43).
+- 111 tests run on every push before anything deploys.
+- **Lesson:** putting every AWS resource in one CloudFormation template made the server disposable: I can switch it off between demos to save money and rebuild it exactly the same way.
+- **Next:** a domain with HTTPS and more than one instance; today it's one demo server over plain HTTP.
+
+</Results>
+</Section>

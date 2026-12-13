@@ -1,0 +1,54 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { CaseHeader } from '@/components/case-study/CaseHeader';
+import { CaseNumbers } from '@/components/case-study/CaseNumbers';
+import { Highlight } from '@/components/case-study/Highlight';
+import { NextProject } from '@/components/case-study/NextProject';
+import { SectionIndex } from '@/components/case-study/SectionIndex';
+import { getNextProject, getProject, getProjects } from '@/content/projects';
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return getProjects().map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<'/work/[slug]'>): Promise<Metadata> {
+  const { slug } = await params;
+  const p = getProject(slug);
+  if (!p) return {};
+  const title = `${p.title} · Case study · Vidal Deo`;
+  return {
+    title,
+    description: p.pitch,
+    alternates: { canonical: `/work/${p.slug}` },
+    openGraph: { type: 'article', title, description: p.pitch },
+  };
+}
+
+export default async function CaseStudyPage({ params }: PageProps<'/work/[slug]'>) {
+  const { slug } = await params;
+  const project = getProject(slug);
+  if (!project) notFound();
+
+  const { default: Body } = await import(`@/content/case-studies/${project.slug}.mdx`);
+  const components = {
+    Highlight: (props: Omit<React.ComponentProps<typeof Highlight>, 'project'>) => (
+      <Highlight project={project} {...props} />
+    ),
+  };
+
+  return (
+    <main className="page-in">
+      <CaseHeader project={project} />
+      <CaseNumbers numbers={project.numbers} />
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 md:px-10 xl:max-w-7xl xl:grid-cols-[10rem_1fr]">
+        <SectionIndex />
+        <article>
+          <Body components={components} />
+        </article>
+      </div>
+      <NextProject project={getNextProject(project.slug)} />
+    </main>
+  );
+}

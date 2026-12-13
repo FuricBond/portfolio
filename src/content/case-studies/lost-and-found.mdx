@@ -1,0 +1,37 @@
+<Section n="01" id="problem" title="Lost items rarely find their way back.">
+  <PainFix pain="Keyword search alone misses matches: one person's 'black bag' is another's 'dark backpack'." fix="Photos are compared by meaning, structure, keypoints and location." />
+  <PainFix pain="In a cluttered photo, the item is only a small part of the picture." fix="YOLOv8 finds and crops the main object first." />
+  <PainFix pain="Sharing contact details with strangers is risky." fix="Contact details stay hidden until both people confirm the match." />
+</Section>
+
+<Section n="02" id="how-it-works" title="Four stages, one ranked list.">
+
+Every search runs a four-stage pipeline. First, **metadata filters** keep only reports in the same category, within the search radius and time window, with the opposite lost/found status.
+
+Next, **OpenCLIP** embeddings shortlist the 50 most similar photos. Those are re-ranked with four signals, and the top 10 matches come back with a composite score and its breakdown.
+
+<Architecture slug="lost-and-found" />
+
+</Section>
+
+<Section n="03" id="highlights" title="The three smartest parts.">
+  <Highlight kicker="Multi-signal matching" title="Four signals, one score." image={0}>
+    CLIP similarity (40%), perceptual hash (25%), ORB keypoint geometry (20%) and location proximity (15%) combine into one score. Each match shows **why** it ranked where it did.
+  </Highlight>
+  <Highlight kicker="Privacy by design" title="Contact only after both say yes." image={1}>
+    Users sign in with JWT auth, and contact details are revealed only when **both parties confirm** a match. Until then, all either side sees is the item.
+  </Highlight>
+  <Highlight kicker="Patent" title="From project to patent." image={2}>
+    The matching approach became **Indian Patent Application No. 202621012931**, published in March 2026 and awaiting examination. I'm a co-inventor.
+  </Highlight>
+</Section>
+
+<Section n="04" id="results" title="What came out of it.">
+<Results>
+
+- A fully async FastAPI backend with **17 passing tests**, and a responsive UI with drag-and-drop and camera upload.
+- **Lesson:** no single signal is enough. CLIP knows what an item is, pHash and ORB catch the visual details it misses, and location rules out impossible matches, so the score blends all four.
+- **Next:** a hosted demo people can try without installing anything, and PostgreSQL with a vector index in place of SQLite so matching can scale to many more items.
+
+</Results>
+</Section>
