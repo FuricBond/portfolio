@@ -1,0 +1,50 @@
+export type Slug = 'research-connect-ai' | 'etaflow' | 'smart-agriculture' | 'lost-and-found';
+
+/** A screenshot. `src: null` renders the striped placeholder instead of an image. */
+export type ProjectImage = { src: string | null; alt: string; urlBar: string };
+
+/** A display-ready metric, e.g. `{ value: '58K+', label: 'papers indexed' }`. */
+export type Metric = { value: string; label: string };
+
+/** A number that counts up, e.g. 94.59 with 2 decimals and suffix '%'. */
+export type CountStat = { end: number; decimals: number; suffix: string; label: string };
+
+export type DiagramNode = {
+  id: string;
+  label: string;
+  sub?: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  accent?: boolean;
+};
+
+export type Diagram = {
+  viewBox: [number, number];
+  /** One-sentence description of the flow, read by screen readers. */
+  summary: string;
+  nodes: DiagramNode[];
+  edges: { from: string; to: string }[];
+  zones?: { label: string; x: number; y: number; w: number; h: number }[];
+};
+
+export type Project = {
+  slug: Slug;
+  index: 1 | 2 | 3 | 4;
+  title: string;
+  pitch: string;
+  cardDescription: string;
+  metricChip: string;
+  stackChips: string[];
+  liveUrl: string | null;
+  codeUrl: string;
+  role: string;
+  timeline: string;
+  stackLine: string;
+  hostedOrTeam: string;
+  myPart: string | null;
+  numbers: Metric[];
+  heroImage: ProjectImage;
+  highlightImages: ProjectImage[];
+};
