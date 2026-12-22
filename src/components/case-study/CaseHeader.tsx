@@ -18,7 +18,7 @@ export function CaseHeader({ project: p }: { project: Project }) {
         ← All work
       </Link>
       <p className="label-mono mt-10">case_study / 0{p.index}</p>
-      <h1 className="mt-3 text-[clamp(2.75rem,7vw,6rem)] leading-[0.95] font-bold tracking-[-0.03em]">{p.title}</h1>
+      <h1 className="mt-3 text-[clamp(2.1rem,10.5vw,2.75rem)] leading-[0.95] font-bold tracking-[-0.03em] md:text-[clamp(2.75rem,7vw,6rem)]">{p.title}</h1>
       <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted md:text-xl">{p.pitch}</p>
 
       <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-line pt-6 md:grid-cols-4">
