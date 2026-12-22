@@ -21,19 +21,19 @@ export function CopyEmail({ email }: { email: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <div className="inline-flex max-w-full items-center gap-1 rounded-full border border-line py-2 pr-2 pl-4 md:gap-2 md:pl-5">
-        <a ref={emailRef} href={`mailto:${email}`} className="truncate text-[clamp(0.8rem,4.2vw,1.125rem)] hover:text-accent md:text-2xl">
+      <div className="inline-flex max-w-full items-center gap-1 rounded-full border border-edge py-2 pr-2 pl-4 md:gap-2 md:pl-5">
+        <a ref={emailRef} href={`mailto:${email}`} className="truncate text-[clamp(0.8rem,4.2vw,1.125rem)] underline-offset-4 hover:underline md:text-2xl">
           {email}
         </a>
         <button
           type="button"
           onClick={onCopy}
-          className="shrink-0 rounded-full px-2 py-1.5 md:px-3 font-mono text-xs text-accent hover:bg-accent hover:text-accent-ink"
+          className="shrink-0 rounded-full bg-raised px-3 py-1.5 text-sm font-medium transition-colors hover:bg-text hover:text-bg"
         >
-          [ copy ]
+          Copy
         </button>
       </div>
-      <span role="status" aria-live="polite" className="font-mono text-xs text-muted">
+      <span role="status" aria-live="polite" className="text-sm text-muted">
         {status === 'copied' ? 'Copied ✓' : status === 'failed' ? 'Press Ctrl+C' : ''}
       </span>
     </div>
