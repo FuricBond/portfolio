@@ -1,8 +1,12 @@
-import type { Project, ProjectImage, Slug } from './types';
+import type { Art, Project, ProjectImage, Slug } from './types';
 
 /** Sources: résumé, each project's README, and Vidal's answers (spec §9, §17). */
 
+/** The striped placeholder, for projects that have no artwork yet. */
 const placeholder = (alt: string, urlBar: string): ProjectImage => ({ src: null, alt, urlBar });
+
+/** Artwork until a real screenshot is imported; then swap it for `{ src, alt, urlBar }` (see README). */
+const artwork = (alt: string, urlBar: string, art: Art): ProjectImage => ({ src: null, alt, urlBar, art });
 
 const projects: Project[] = [
   {
@@ -71,7 +75,7 @@ const projects: Project[] = [
       { value: '1', label: 'CloudFormation template for the whole AWS setup' },
       { value: '0', label: 'stored AWS keys, thanks to OIDC' },
     ],
-    heroImage: placeholder('Grafana dashboard showing ETAFlow latency, errors and drift', 'etaflow · grafana'),
+    heroImage: artwork('Dot artwork of a delivery route between two map pins', 'etaflow', { kind: 'glyph', glyph: 'route' }),
     highlightImages: [
       placeholder('ETAFlow AWS deployment overview', 'etaflow · aws'),
       placeholder('GitHub Actions CI/CD run for ETAFlow', 'etaflow · ci/cd'),
