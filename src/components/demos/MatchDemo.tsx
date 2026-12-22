@@ -2,15 +2,16 @@
 
 import { useRef, useState } from 'react';
 import { foundItems, lostReport } from '@/content/demos';
+import { PROJECT_COLORS } from '@/lib/palette';
 import { CUT_OFF, RADIUS_KM, WEIGHTS, locationScore, rankMatches, type SignalKey, type Signals } from '@/lib/match-score';
 import { DemoFrame } from './DemoFrame';
 import { useFlip } from './useFlip';
 
 const SIGNALS: { key: SignalKey; field: keyof Signals; label: string; color: string }[] = [
-  { key: 'clip', field: 'clip', label: 'Looks alike (CLIP)', color: '#a07bff' },
-  { key: 'phash', field: 'phash', label: 'Same structure (pHash)', color: '#d6c8ff' },
-  { key: 'orb', field: 'orb', label: 'Matching keypoints (ORB)', color: '#6f4fd1' },
-  { key: 'location', field: 'distanceKm', label: 'Distance', color: '#35d07f' },
+  { key: 'clip', field: 'clip', label: 'Looks alike (CLIP)', color: PROJECT_COLORS['lost-and-found'] },
+  { key: 'phash', field: 'phash', label: 'Same structure (pHash)', color: PROJECT_COLORS['research-connect-ai'] },
+  { key: 'orb', field: 'orb', label: 'Matching keypoints (ORB)', color: PROJECT_COLORS.etaflow },
+  { key: 'location', field: 'distanceKm', label: 'Distance', color: PROJECT_COLORS['smart-agriculture'] },
 ];
 
 /** Drag one found item's signals and watch the ranking change, using the project's real scoring. */
@@ -58,7 +59,7 @@ export function MatchDemo() {
                   aria-pressed={item.id === selectedId}
                   onClick={() => setSelectedId(item.id)}
                   className={`block w-full rounded-xl border p-3.5 text-left transition-colors ${
-                    item.id === selectedId ? 'border-accent bg-accent/10' : 'border-line bg-bg/40 hover:border-accent/60'
+                    item.id === selectedId ? 'border-accent bg-bg' : 'border-line bg-bg hover:border-edge'
                   }`}
                 >
                   <span className="flex items-baseline justify-between gap-3">
@@ -66,7 +67,7 @@ export function MatchDemo() {
                       <span className="mr-2 font-mono text-xs text-muted">{i + 1}</span>
                       {item.name}
                     </span>
-                    <span className={`font-mono text-sm ${item.total >= CUT_OFF ? 'text-ok' : 'text-muted'}`}>
+                    <span className={`font-mono text-sm ${item.total >= CUT_OFF ? 'text-text' : 'text-muted'}`}>
                       {item.total.toFixed(2)}
                     </span>
                   </span>
@@ -99,7 +100,7 @@ export function MatchDemo() {
             <button
               type="button"
               onClick={reset}
-              className="shrink-0 rounded-full border border-line px-3 py-1 font-mono text-xs hover:border-accent hover:text-accent"
+              className="shrink-0 rounded-full bg-raised px-3.5 py-1.5 text-sm font-medium transition-colors hover:bg-edge"
             >
               Reset
             </button>
@@ -130,7 +131,8 @@ export function MatchDemo() {
                     aria-label={s.label}
                     aria-valuetext={isKm ? `${value} km` : value.toFixed(2)}
                     onChange={(e) => setSignal(s.field, Number(e.target.value))}
-                    className="mt-2 block h-6 w-full cursor-pointer accent-accent"
+                    className="mt-2 block h-6 w-full cursor-pointer"
+                    style={{ accentColor: s.color }}
                   />
                 </label>
               );
