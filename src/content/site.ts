@@ -108,7 +108,7 @@ export const journey = [
     sub: 'Deep learning, transformer NLP, LLaMA prompting, time-series anomaly detection',
   },
   { year: 'MAR 2026', title: 'Patent application published', sub: 'Lost & Found image matching' },
-  { year: 'NEXT', title: 'An internship where I ship ML to production', sub: "That's where you come in." },
+  { year: 'SUMMER 2027', title: 'An internship where I ship ML to production', sub: "That's where you come in." },
 ];
 
 export const contact = {
