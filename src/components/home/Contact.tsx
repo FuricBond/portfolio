@@ -5,7 +5,7 @@ import { CopyEmail } from './CopyEmail';
 
 export function Contact() {
   return (
-    <section id="contact" aria-labelledby="contact-title" className="mx-auto max-w-7xl px-5 py-24 md:px-10 md:py-36">
+    <section id="contact" aria-labelledby="contact-title" className="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
       <p className="label-mono">{sections.contact.label}</p>
       <RevealHeading id="contact-title" className="mt-4 text-[clamp(3rem,9vw,8rem)] leading-[0.95] font-bold tracking-[-0.03em]">
         {sections.contact.title} <span className="text-accent">{sections.contact.accent}</span>
