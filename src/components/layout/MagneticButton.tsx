@@ -5,15 +5,18 @@ import { useMotion } from './MotionProvider';
 
 type Props = {
   href: string;
-  variant?: 'solid' | 'outline';
+  variant?: 'solid' | 'accent' | 'quiet';
   className?: string;
   target?: '_blank';
   children: React.ReactNode;
 };
 
 const styles = {
-  solid: 'bg-accent text-accent-ink font-bold hover:brightness-110',
-  outline: 'border border-line text-text hover:border-accent',
+  // Amber, the hot end of the scale: the one thing to click. Dark text on a bright fill looks thin, so it is bold.
+  solid: 'bg-hot text-bg font-bold hover:bg-text',
+  // The project's own colour, inside its panel.
+  accent: 'bg-accent text-bg font-bold hover:bg-tint',
+  quiet: 'bg-raised text-text font-medium hover:bg-edge',
 };
 
 const MAX_SHIFT = 6;
@@ -43,7 +46,7 @@ export function MagneticButton({ href, variant = 'solid', className = '', target
       rel={target ? 'noopener' : undefined}
       onPointerMove={onMove}
       onPointerLeave={reset}
-      className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm transition-[transform,filter,border-color] duration-200 ease-out ${styles[variant]} ${className}`}
+      className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm transition-[transform,background-color] duration-200 ease-out ${styles[variant]} ${className}`}
     >
       {children}
     </a>
