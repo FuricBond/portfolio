@@ -1,4 +1,13 @@
+import type { Glyph } from '@/lib/glyphs';
+
 export type Slug = 'research-connect-ai' | 'etaflow' | 'smart-agriculture' | 'lost-and-found';
+
+/** What to draw where there is no screenshot: a dot picture, a short flow, weighted bars or one big figure. */
+export type Art =
+  | { kind: 'glyph'; glyph: Glyph }
+  | { kind: 'flow'; steps: string[][] }
+  | { kind: 'bars'; rows: { label: string; percent: number }[] }
+  | { kind: 'figure'; value: string; label: string };
 
 /** A screenshot. `src: null` renders the striped placeholder instead of an image. */
 export type ProjectImage = { src: string | null; alt: string; urlBar: string };
