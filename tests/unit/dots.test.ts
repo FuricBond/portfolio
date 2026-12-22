@@ -1,11 +1,10 @@
 import { test, expect } from 'vitest';
-import { attention, groupDots, sampleDots, scatter, stepDots, type Dot, fadeAbove } from '@/lib/dots';
+import { FACE, aim, attention, fadeAbove, groupDots, sampleDots, scatter, spotAt, stepDots, warm, type Dot } from '@/lib/dots';
 
 const opts = (over: Partial<Parameters<typeof sampleDots>[2]> = {}) => ({
   step: 4,
   originX: 0,
   originY: 0,
-  tones: 10,
   ...over,
 });
 
@@ -45,12 +44,40 @@ test('attention is hottest on the face and cools towards the shirt hem and sleev
   expect(attention(0.3, 0.47, 0.3), 'shadows are cooler').toBeLessThan(attention(1, 0.47, 0.3));
 });
 
-test('each dot gets a colour step from its place in the picture', () => {
+test('attention follows the spot it is pointed at', () => {
+  const hem = { u: 0.47, v: 0.95 };
+  expect(attention(1, 0.47, 0.95, hem)).toBe(1);
+  expect(attention(1, FACE.u, FACE.v, hem)).toBeLessThan(0.2);
+  expect(attention(1, FACE.u, FACE.v)).toBe(attention(1, FACE.u, FACE.v, FACE));
+});
+
+test('each dot gets a colour step from its place in the picture, and new ones when the spot moves', () => {
   const dots = sampleDots(image(10, () => [255, 255, 255, 255]), 10, opts());
   const at = (i: number, j: number) => dots.find((d) => d.hx === i * 4 + 2 && d.hy === j * 4 + 2)!.tone;
+  warm(dots, FACE, 10);
   expect(at(4, 2)).toBe(9);
   expect(at(0, 9)).toBeLessThan(at(4, 5));
   expect(dots.every((d) => Number.isInteger(d.tone) && d.tone >= 0 && d.tone < 10)).toBe(true);
+  warm(dots, { u: 0.45, v: 0.95 }, 10);
+  expect(at(4, 9)).toBe(9);
+  expect(at(4, 2)).toBeLessThan(at(4, 9));
+});
+
+test('the spot glides to its target, then stops there', () => {
+  const to = { u: 0.8, v: 0.9 };
+  let spot = aim(FACE, to);
+  expect(spot.u).toBeGreaterThan(FACE.u);
+  expect(spot.u).toBeLessThan(to.u);
+  for (let i = 0; i < 120; i++) spot = aim(spot, to);
+  expect(spot).toBe(to);
+  expect(aim(spot, to)).toBe(to);
+});
+
+test('a point on the page maps to a place in the picture, or to none outside it', () => {
+  const picture = { S: 200, x0: 100, y0: 50 };
+  expect(spotAt(200, 100, picture)).toEqual({ u: 0.5, v: 0.25 });
+  expect(spotAt(90, 100, picture)).toBeNull();
+  expect(spotAt(200, 260, picture)).toBeNull();
 });
 
 test('dots are grouped by colour and brightness, and none is lost', () => {
@@ -64,7 +91,7 @@ test('dots are grouped by colour and brightness, and none is lost', () => {
   ]);
 });
 
-const dot = (over: Partial<Dot> = {}): Dot => ({ hx: 0, hy: 0, x: 0, y: 0, vx: 0, vy: 0, r: 1, a: 1, tone: 0, ...over });
+const dot = (over: Partial<Dot> = {}): Dot => ({ hx: 0, hy: 0, x: 0, y: 0, vx: 0, vy: 0, r: 1, a: 1, u: 0, v: 0, light: 1, tone: 0, ...over });
 
 test('a displaced dot springs back home with no pointer', () => {
   const d = dot({ x: 40, y: -30 });
@@ -87,7 +114,7 @@ test('scatter moves dots off home but keeps their home', () => {
 });
 
 test('fadeAbove hides dots that would sit behind text below the line, and leaves the rest alone', () => {
-  const at = (hy: number) => ({ hx: 0, hy, x: 0, y: hy, vx: 0, vy: 0, r: 1, a: 0.8, tone: 0 });
+  const at = (hy: number) => dot({ hy, y: hy, a: 0.8 });
   const out = fadeAbove([at(10), at(75), at(100), at(140)], 100, 50);
   expect(out.map((d) => d.hy)).toEqual([10, 75]);
   expect(out[0].a).toBeCloseTo(0.8);

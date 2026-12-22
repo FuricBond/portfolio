@@ -9,26 +9,49 @@ export type Dot = {
   vy: number;
   r: number; // radius
   a: number; // alpha
-  tone: number; // step on the heat scale
+  u: number; // home position within the picture, 0 to 1
+  v: number;
+  light: number; // brightness in the photo, 0 to 1
+  tone: number; // step on the heat scale, set by warm()
 };
 
-export type SampleOptions = {
-  step: number;
-  originX: number;
-  originY: number;
-  tones: number; // how many steps the heat scale has
-};
+export type SampleOptions = { step: number; originX: number; originY: number };
+
+/** A place in the picture, 0 to 1 each way: what the heat is centred on. */
+export type Spot = { u: number; v: number };
+export const FACE: Spot = { u: 0.47, v: 0.22 };
 
 /** How bright a dot can get: past this, white skin and a white shirt would merge into a flat patch. */
 const MAX_LIGHT = 0.78;
 
 /**
- * Where a viewer's eye goes, 0 (cold) to 1 (hot), drawn like a Grad-CAM heatmap: hottest on the face, cooling
+ * How much attention a dot gets, 0 (cold) to 1 (hot), drawn like a Grad-CAM heatmap: hottest at `spot`, cooling
  * with distance and in shadow. `light` is the dot's brightness, (u, v) its place in the picture, all 0 to 1.
  */
-export function attention(light: number, u: number, v: number): number {
-  const fromFace = Math.hypot((u - 0.47) * 0.9, v - 0.22);
-  return Math.min(1, Math.max(0, 1.1 - 1.35 * fromFace - 0.45 * (1 - light)));
+export function attention(light: number, u: number, v: number, spot: Spot = FACE): number {
+  const away = Math.hypot((u - spot.u) * 0.9, v - spot.v);
+  return Math.min(1, Math.max(0, 1.1 - 1.35 * away - 0.45 * (1 - light)));
+}
+
+/** Colour every dot for a heat centred on `spot`. `tones` is how many steps the heat scale has. */
+export function warm(dots: Dot[], spot: Spot, tones: number): void {
+  for (const d of dots) d.tone = Math.round(attention(d.light, d.u, d.v, spot) * (tones - 1));
+}
+
+const GLIDE = 0.12;
+
+/** One step from one spot towards another. Returns `to` itself on arrival, so callers can tell. */
+export function aim(from: Spot, to: Spot): Spot {
+  const du = to.u - from.u;
+  const dv = to.v - from.v;
+  return Math.hypot(du, dv) < 0.004 ? to : { u: from.u + du * GLIDE, v: from.v + dv * GLIDE };
+}
+
+/** The place in a picture of side `S` at (x0, y0) that a point lands on, or null outside it. */
+export function spotAt(x: number, y: number, p: { S: number; x0: number; y0: number }): Spot | null {
+  const u = (x - p.x0) / p.S;
+  const v = (y - p.y0) / p.S;
+  return u >= 0 && u <= 1 && v >= 0 && v <= 1 ? { u, v } : null;
 }
 
 /** Turn an RGBA buffer (size × size) into dots. */
@@ -51,7 +74,10 @@ export function sampleDots(rgba: Uint8ClampedArray, size: number, o: SampleOptio
         vy: 0,
         r: 0.25 + L * o.step * 0.55,
         a: 0.35 + L * 0.65,
-        tone: Math.round(attention(L / MAX_LIGHT, (i + 0.5) / size, (j + 0.5) / size) * (o.tones - 1)),
+        u: (i + 0.5) / size,
+        v: (j + 0.5) / size,
+        light: L / MAX_LIGHT,
+        tone: 0,
       });
     }
   }
