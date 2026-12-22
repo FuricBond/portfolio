@@ -61,7 +61,7 @@ All copy lives in `src/content/`. Components only render it.
 
 ## Motion
 
-Animations follow the visitor's "reduce motion" setting, and the **Motion** button (bottom-right) overrides it. The
+Animations follow the visitor's "reduce motion" setting, and the **Motion** button (in the nav, or the menu on phones) overrides it. The
 choice is saved in `localStorage` (`vd-motion`).
 
 ## Deploy
