@@ -2,16 +2,15 @@
 
 import { useRef, useState } from 'react';
 import { foundItems, lostReport } from '@/content/demos';
-import { PROJECT_COLORS } from '@/lib/palette';
 import { CUT_OFF, RADIUS_KM, WEIGHTS, locationScore, rankMatches, type SignalKey, type Signals } from '@/lib/match-score';
 import { DemoFrame } from './DemoFrame';
 import { useFlip } from './useFlip';
 
 const SIGNALS: { key: SignalKey; field: keyof Signals; label: string; color: string }[] = [
-  { key: 'clip', field: 'clip', label: 'Looks alike (CLIP)', color: PROJECT_COLORS['lost-and-found'] },
-  { key: 'phash', field: 'phash', label: 'Same structure (pHash)', color: PROJECT_COLORS['research-connect-ai'] },
-  { key: 'orb', field: 'orb', label: 'Matching keypoints (ORB)', color: PROJECT_COLORS.etaflow },
-  { key: 'location', field: 'distanceKm', label: 'Distance', color: PROJECT_COLORS['smart-agriculture'] },
+  { key: 'clip', field: 'clip', label: 'Looks alike (CLIP)', color: 'var(--c-lost-and-found)' },
+  { key: 'phash', field: 'phash', label: 'Same structure (pHash)', color: 'var(--c-research-connect-ai)' },
+  { key: 'orb', field: 'orb', label: 'Matching keypoints (ORB)', color: 'var(--c-etaflow)' },
+  { key: 'location', field: 'distanceKm', label: 'Distance', color: 'var(--c-smart-agriculture)' },
 ];
 
 /** Drag one found item's signals and watch the ranking change, using the project's real scoring. */
