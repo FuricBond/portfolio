@@ -18,7 +18,9 @@ export function Hero() {
 
       <div className="relative mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-7xl flex-col justify-end px-5 pt-[58vw] pb-16 md:justify-center md:px-10 md:pt-0 md:pb-24">
         <div className="md:w-[52%]">
-          <p className="label-mono">{hero.label}</p>
+          <p data-hero-text className="label-mono">
+            {hero.label}
+          </p>
           <h1
             id="hero-name"
             className="mt-3 text-[clamp(3.25rem,8.4vw,8rem)] leading-[0.92] font-bold tracking-[-0.03em] uppercase"

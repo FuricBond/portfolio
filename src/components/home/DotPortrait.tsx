@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useMotion } from '@/components/layout/MotionProvider';
-import { sampleDots, scatter, stepDots, type Dot } from '@/lib/dots';
+import { fadeAbove, sampleDots, scatter, stepDots, type Dot } from '@/lib/dots';
 
 const SRC = '/portrait/cutout.png';
 const MOBILE = 768;
@@ -10,10 +10,11 @@ const ALPHA_LEVELS = 8;
 
 type Layout = { S: number; x0: number; y0: number; step: number; fade: number };
 
-function layoutFor(w: number, h: number): Layout {
+/** On phones the portrait sits above the text (which starts at `textTop`) instead of behind it. */
+function layoutFor(w: number, h: number, textTop: number): Layout {
   if (w < MOBILE) {
-    const S = Math.min(w, h * 0.62);
-    return { S, x0: (w - S) / 2, y0: h * 0.02, step: Math.max(5, S / 70), fade: 0.5 };
+    const S = Math.min(w, textTop * 1.12);
+    return { S, x0: (w - S) / 2, y0: h * 0.015, step: Math.max(4, S / 80), fade: 0.85 };
   }
   const S = Math.min(h * 1.02, w * 0.56);
   return { S, x0: w - S - w * 0.015, y0: h - S + S * 0.02, step: Math.max(3.2, S / 120), fade: 1 };
@@ -69,7 +70,9 @@ export function DotPortrait() {
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (!img) return;
-      const L = layoutFor(w, h);
+      const label = host.querySelector('[data-hero-text]');
+      const textTop = label ? label.getBoundingClientRect().top - rect.top : h * 0.55;
+      const L = layoutFor(w, h, textTop);
       fade = L.fade;
       const n = Math.max(1, Math.floor(L.S / L.step));
       const off = document.createElement('canvas');
@@ -83,6 +86,7 @@ export function DotPortrait() {
         accentRatio: 0.05,
         rng: Math.random,
       });
+      if (w < MOBILE) dots = fadeAbove(dots, textTop - 10, 90);
       if (enabled && first) scatter(dots, w, h, Math.random);
       first = false;
       draw(ctx, dots, w, h, fade);

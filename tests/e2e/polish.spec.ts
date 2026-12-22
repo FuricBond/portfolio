@@ -32,6 +32,28 @@ test('the Motion button never floats over the page', async ({ page }, info) => {
   await expect(toggle).toBeVisible();
 });
 
+test('on phones no portrait dots sit behind the hero text', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'mobile only');
+  await page.goto('/');
+  await page.waitForTimeout(3500);
+  const lit = await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('#hero canvas')!;
+    const label = document.querySelector('#hero .label-mono')!.getBoundingClientRect();
+    const box = canvas.getBoundingClientRect();
+    const k = canvas.width / box.width;
+    const y = Math.round((label.top - box.top) * k);
+    const count = (y0: number, h: number) => {
+      const px = canvas.getContext('2d')!.getImageData(0, y0, canvas.width, h).data;
+      let n = 0;
+      for (let i = 3; i < px.length; i += 4) if (px[i] > 8) n++;
+      return n;
+    };
+    return { behindText: count(y, canvas.height - y), portrait: count(0, y) };
+  });
+  expect(lit.portrait).toBeGreaterThan(2000);
+  expect(lit.behindText).toBe(0);
+});
+
 test('the whole email address is readable on phones', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'mobile only');
   await page.goto('/');
