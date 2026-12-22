@@ -84,3 +84,21 @@ Every judgement call made while building the portfolio (from the build ledger), 
 ## Final test results
 
 - suite after fix pass — typecheck + lint clean, vitest 48/48, playwright 173 passed 76 skipped, lighthouse / 100·100·100·100, /work/research-connect-ai 99·100·100·100 (logs: final-suite.log, final-lh.log)
+
+## Improvement round (2026-12-22)
+
+Audited the live site as a recruiter would see it, on desktop and phone. Vidal chose: they will send the missing
+screenshots, two in-page demos, and "ML & MLOps, summer 2027" as the availability line.
+
+- "Screenshot coming soon" boxes replaced by labelled artwork (`ProjectArt`), in a plain frame so it never passes for a screenshot.
+- `MatchDemo` ports the weights (40/25/20/15), 50 km radius and 0.70 cut-off from Lost-And-Found `app/services/matching.py`
+  and `app/config.py`; `FusionDemo` ports `backend/app/search/rrf.py` (k = 60) from Research-Connect-AI. Data is made up and says so.
+- Bug: every case study was 760px wide on a 375px phone (the diagram stretched the grid). The old test missed it because
+  it compared the page with `innerWidth`, which grows with an overflowing page. It now compares with the real screen, at 375 and 320px.
+- Bug: heading masks cut off g, y and p; the Motion button covered text on phones and the footer's résumé link; the email was
+  cut off on phones; the first card's address bar showed `/search`, which is a 404.
+- Case studies now end with a contact block. Section spacing is tighter. Fixes deferred finding #12 (phone hero label).
+- Bug: the case-study fade-in held back the title, so phones counted the main content at 3.2 s although the page painted at
+  0.9 s. It now fades only when moving inside the site (`NavigationMark` sets `html[data-navigated]`). Lighthouse on
+  ResearchConnect AI (phone, median of 3): 87 before the fix, 94 after. The 95 measured on the old version came from the
+  760px-wide layout, where the largest element was the screenshot, so don't compare against it.
