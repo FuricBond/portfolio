@@ -44,7 +44,8 @@ export default async function CaseStudyPage({ params }: PageProps<'/work/[slug]'
       <CaseNumbers numbers={project.numbers} />
       <div className="mx-auto grid max-w-6xl gap-10 px-5 md:px-10 xl:max-w-7xl xl:grid-cols-[10rem_1fr]">
         <SectionIndex />
-        <article>
+        {/* min-w-0: the wide diagram scrolls inside its own box instead of stretching the page on phones. */}
+        <article className="min-w-0">
           <Body components={components} />
         </article>
       </div>
