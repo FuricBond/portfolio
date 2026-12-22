@@ -31,3 +31,13 @@ test('the Motion button never floats over the page', async ({ page }, info) => {
   await expect(toggle).toHaveCount(1);
   await expect(toggle).toBeVisible();
 });
+
+test('the whole email address is readable on phones', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'mobile only');
+  await page.goto('/');
+  for (const width of [375, 320]) {
+    await page.setViewportSize({ width, height: 812 });
+    const cut = await page.locator('#contact a[href^="mailto:"]').evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(cut).toBeLessThanOrEqual(0);
+  }
+});
