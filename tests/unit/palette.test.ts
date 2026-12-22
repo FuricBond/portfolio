@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
 import { getProjects } from '@/content/projects';
 import { fromHex } from '@/lib/oklch';
-import { COLORS, HEAT, HEAT_STOPS, PROJECT_COLORS, PROJECT_SHADES } from '@/lib/palette';
+import { COLORS, HEAT, HEAT_STOPS, PROJECT_COLORS, PROJECT_SHADES, RICH } from '@/lib/palette';
 
 const css = readFileSync(resolve(__dirname, '../../src/app/globals.css'), 'utf8');
 
@@ -29,10 +29,46 @@ const rule = (selector: string) => {
 };
 
 test('globals.css and palette.ts hold the same colours', () => {
-  for (const [name, value] of Object.entries(COLORS)) expect(rule(':root'), name).toContain(`--${name}: ${value};`);
-  for (const [slug, set] of Object.entries(PROJECT_SHADES))
-    for (const [name, value] of Object.entries(set)) expect(rule(`[data-project='${slug}']`), `${slug} ${name}`).toContain(`--${name}: ${value};`);
-  HEAT_STOPS.forEach((value, i) => expect(rule(':root')).toContain(`--heat-${i + 1}: ${value};`));
+  const root = rule(':root');
+  const { hot, ok, ...neutral } = COLORS;
+  for (const [name, value] of Object.entries(neutral)) expect(root, name).toContain(`--${name}: ${value};`);
+  HEAT_STOPS.forEach((value, i) => expect(root).toContain(`--heat-${i + 1}: ${value};`));
+  expect([hot, ok]).toEqual([HEAT_STOPS[3], PROJECT_COLORS['smart-agriculture']]);
+  expect(root).toContain('--hot: var(--heat-4);');
+  expect(root).toContain('--ok: var(--c-smart-agriculture);');
+  for (const [slug, { accent, ...shades }] of Object.entries(PROJECT_SHADES)) {
+    expect(root).toContain(`--c-${slug}: ${accent};`);
+    expect(rule(`[data-project='${slug}']`)).toContain(`--accent: var(--c-${slug});`);
+    for (const [name, value] of Object.entries(shades)) expect(rule(`[data-project='${slug}']`), `${slug} ${name}`).toContain(`--${name}: ${value};`);
+  }
+});
+
+/** The part of globals.css that only newer screens use. */
+const richRule = () => {
+  const at = css.indexOf('@media (color-gamut: p3) {');
+  expect(at).toBeGreaterThan(-1);
+  return css.slice(at, css.indexOf('}', at));
+};
+const p3Luminance = (color: string) => {
+  const [r, g, b] = color.match(/ ([\d.]+) ([\d.]+) ([\d.]+)\)$/)!.slice(1).map(Number).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2289746 * r + 0.6917385 * g + 0.0792869 * b;
+};
+
+test('newer screens get the same colours, stronger, from the same place', () => {
+  const rich = richRule();
+  RICH.stops.forEach((value, i) => expect(rich).toContain(`--heat-${i + 1}: ${value};`));
+  for (const [slug, value] of Object.entries(RICH.projects)) expect(rich, slug).toContain(`--c-${slug}: ${value};`);
+  expect(RICH.heat).toHaveLength(HEAT.length);
+  expect(RICH.heat.at(-1)).toBe(RICH.stops[3]);
+});
+
+test('the stronger colours are as light as before, so text on them stays readable', () => {
+  const page = luminance(COLORS.bg);
+  const pairs = [...Object.entries(RICH.projects).map(([slug, c]) => [c, PROJECT_COLORS[slug as keyof typeof PROJECT_COLORS]]), ...RICH.stops.map((c, i) => [c, HEAT_STOPS[i]])];
+  for (const [rich, plain] of pairs) {
+    expect((p3Luminance(rich) + 0.05) / (page + 0.05), rich).toBeGreaterThanOrEqual(4.5);
+    expect(Math.abs(p3Luminance(rich) - luminance(plain)), `${rich} against ${plain}`).toBeLessThan(0.04);
+  }
 });
 
 test('the page itself stays neutral charcoal, so the colours stand out', () => {
