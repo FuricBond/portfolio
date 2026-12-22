@@ -4,10 +4,18 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useMotion } from '@/components/layout/MotionProvider';
 import { SectionTitle } from '@/components/layout/SectionTitle';
 import { areas, sectionTitles, techStack } from '@/content/site';
+import type { Area } from '@/content/types';
 
 const BOX_HEIGHT = 416; // px, the physics box (desktop)
 const WALL = 10_000; // walls far longer than any box, so nothing can slip past an end
 const radiusFor = (i: number) => 38 + ((i * 37) % 19); // 38–56px
+
+/** The skills to choose from. Languages belong to no single project, so they stay white. */
+const KEY: { area: Area | null; label: string }[] = [
+  ...(Object.keys(areas) as Area[]).map((area) => ({ area, label: areas[area].label })),
+  { area: null, label: 'Languages' },
+];
+const HOP = 9; // speed at which chosen balls jump, px per frame
 
 const WIDE = '(min-width: 768px)';
 const subscribeWide = (cb: () => void) => {
@@ -21,6 +29,7 @@ const useWide = () =>
 /**
  * Tools as balls you can push around (Matter.js, desktop + motion on, loaded lazily when in view).
  * The same <ul> is always in the DOM, so screen readers and phones get a plain list of pills.
+ * Choosing a skill drains the colour from every other tool, so the groups don't depend on telling colours apart.
  */
 export function TechStack() {
   const { enabled } = useMotion();
@@ -28,6 +37,14 @@ export function TechStack() {
   const boxRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
   const [physics, setPhysics] = useState(false);
+  const [picked, setPicked] = useState<(typeof KEY)[number] | null>(null);
+  const hop = useRef<((area: Area | null) => void) | null>(null);
+
+  const pick = (choice: (typeof KEY)[number]) => {
+    const next = picked === choice ? null : choice;
+    setPicked(next);
+    if (next) hop.current?.(next.area);
+  };
 
   useEffect(() => {
     const box = boxRef.current;
@@ -84,6 +101,11 @@ export function TechStack() {
         run();
       });
       ro.observe(box);
+      hop.current = (area) =>
+        balls.forEach((b, i) => {
+          if (techStack[i].area === area) Body.setVelocity(b, { x: b.velocity.x, y: -HOP });
+        });
+
       const pusher = Bodies.circle(-500, -500, 40, { isStatic: true });
       Composite.add(engine.world, pusher);
 
@@ -115,6 +137,7 @@ export function TechStack() {
       };
 
       teardown = () => {
+        hop.current = null;
         ro.disconnect();
         box.removeEventListener('pointermove', onMove);
         box.removeEventListener('pointerleave', onLeave);
@@ -153,14 +176,23 @@ export function TechStack() {
     >
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
         <SectionTitle id="tech-stack-title">{sectionTitles.techStack}</SectionTitle>
-        <p data-testid="tool-colours" className="flex flex-wrap gap-x-5 gap-y-2 text-sm md:pb-1.5">
-          {[...Object.values(areas), { label: 'Languages', project: undefined }].map((a) => (
-            <span key={a.label} data-project={a.project} className="flex items-center gap-2">
-              <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-accent" />
-              {a.label}
-            </span>
+        <div data-testid="tool-colours" role="group" aria-label="Show the tools for one skill" className="flex flex-wrap gap-2">
+          {KEY.map((k) => (
+            <button
+              key={k.label}
+              type="button"
+              data-project={k.area ? areas[k.area].project : undefined}
+              aria-pressed={picked === k}
+              onClick={() => pick(k)}
+              className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                picked === k ? 'bg-accent text-bg' : 'bg-raised hover:bg-edge'
+              }`}
+            >
+              <span aria-hidden className={`h-2.5 w-2.5 rounded-full forced-color-adjust-none ${picked === k ? 'bg-bg' : 'bg-accent'}`} />
+              {k.label}
+            </button>
           ))}
-        </p>
+        </div>
       </div>
       <div
         ref={boxRef}
@@ -171,17 +203,19 @@ export function TechStack() {
         <ul className={physics ? 'absolute inset-0' : 'flex flex-wrap gap-2'}>
           {techStack.map((tool, i) => {
             const r = radiusFor(i);
+            const dim = picked !== null && picked.area !== tool.area;
             return (
               <li
                 key={tool.name}
-                data-project={tool.area ? areas[tool.area].project : undefined}
+                data-project={tool.area && !dim ? areas[tool.area].project : undefined}
+                data-dim={dim || undefined}
                 ref={(el) => {
                   itemRefs.current[i] = el;
                 }}
                 className={
                   physics
                     ? 'ball absolute top-0 left-0 grid place-items-center rounded-full text-center text-xs leading-tight font-bold will-change-transform select-none'
-                    : 'rounded-full bg-raised px-3.5 py-1.5 text-sm text-tint'
+                    : `rounded-full px-3.5 py-1.5 text-sm transition-colors ${dim ? 'bg-surface text-muted' : 'bg-raised text-tint'}`
                 }
                 style={physics ? { width: r * 2, height: r * 2 } : undefined}
               >
@@ -190,6 +224,9 @@ export function TechStack() {
             );
           })}
         </ul>
+        <p role="status" className="sr-only">
+          {picked && `${picked.label}: ${techStack.filter((t) => t.area === picked.area).map((t) => t.name).join(', ')}`}
+        </p>
       </div>
     </section>
   );

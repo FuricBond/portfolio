@@ -57,3 +57,44 @@ test('on desktop the physics loads only once the section is in view', async ({ p
   await section.scrollIntoViewIfNeeded();
   await expect(page.locator('#tech-stack[data-physics="on"]')).toHaveCount(1, { timeout: 3000 });
 });
+
+test('choosing a skill lights up its tools and drains the colour from the rest', async ({ page }, info) => {
+  await page.goto('/');
+  const section = page.locator('#tech-stack');
+  await section.scrollIntoViewIfNeeded();
+  if (info.project.name === 'desktop') await expect(page.locator('#tech-stack[data-physics="on"]')).toHaveCount(1, { timeout: 3000 });
+  const key = page.getByTestId('tool-colours');
+  const button = (name: string) => key.getByRole('button', { name, exact: true });
+  const lit = section.locator('li:not([data-dim])');
+
+  await button('MLOps').click();
+  await expect(button('MLOps')).toHaveAttribute('aria-pressed', 'true');
+  await expect(lit).toHaveText(['Docker', 'AWS', 'GitHub Actions', 'Grafana']);
+  await expect(section.getByRole('status')).toHaveText('MLOps: Docker, AWS, GitHub Actions, Grafana');
+  await expect(section.locator('li[data-dim]').first()).toHaveCSS('color', 'rgb(158, 158, 158)');
+
+  // Another choice replaces the first, also from the keyboard.
+  await button('Languages').press('Enter');
+  await expect(button('MLOps')).toHaveAttribute('aria-pressed', 'false');
+  await expect(lit.first()).toHaveText('Python');
+  await expect(lit.filter({ hasText: 'Docker' })).toHaveCount(0);
+
+  // The same button again shows everything.
+  await button('Languages').click();
+  await expect(section.locator('li[data-dim]')).toHaveCount(0);
+  await expect(section.getByRole('status')).toHaveText('');
+});
+
+test('the chosen balls hop, and still land inside the box', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop only');
+  await page.goto('/');
+  await page.locator('#tech-stack').scrollIntoViewIfNeeded();
+  await expect(page.locator('#tech-stack[data-physics="on"]')).toHaveCount(1, { timeout: 3000 });
+  const heightOf = (name: string) => page.locator('#tech-stack li', { hasText: name }).evaluate((el) => el.getBoundingClientRect().top);
+  // Wait until the pile lies still.
+  await expect.poll(async () => { const a = await heightOf('Docker'); await page.waitForTimeout(300); return Math.abs(a - (await heightOf('Docker'))); }, { timeout: 15000 }).toBeLessThan(0.5);
+  const rest = await heightOf('Docker');
+  await page.getByTestId('tool-colours').getByRole('button', { name: 'MLOps' }).click();
+  await expect.poll(async () => rest - (await heightOf('Docker')), { intervals: [30] }).toBeGreaterThan(12);
+  await expect.poll(() => ballsOutsideBox(page), { timeout: 8000 }).toEqual([]);
+});

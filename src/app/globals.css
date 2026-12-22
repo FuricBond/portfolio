@@ -258,6 +258,12 @@ html[data-motion='off'] .work-hint {
   color: var(--bg);
   padding: 6px;
 }
+/* Not part of the chosen skill: the colour drains out, the name stays readable. */
+.ball[data-dim] {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--muted);
+}
 
 /* The heat scale as a line: the journey warms up towards now, the progress bar towards the end of the page. */
 .heat-line {
