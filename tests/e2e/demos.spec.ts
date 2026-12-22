@@ -48,3 +48,37 @@ test('the home page patent section links straight to the match demo', async ({ p
   await page.goto('/');
   await expect(page.locator('#patent').getByRole('link', { name: /try/i })).toHaveAttribute('href', '/work/lost-and-found#try-it');
 });
+
+test.describe('ResearchConnect fusion demo', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/work/research-connect-ai#try-it');
+  });
+
+  test('fuses both searches and puts a paper found by both on top', async ({ page }) => {
+    const demo = page.locator('#try-it');
+    await expect(demo).toContainText(/sample/i);
+    const top = demo.getByRole('list', { name: /fused/i }).locator('> li').first();
+    await expect(top).toContainText(/keyword #\d/i);
+    await expect(top).toContainText(/meaning #\d/i);
+  });
+
+  test('switching a search off fuses only what is left', async ({ page }) => {
+    const demo = page.locator('#try-it');
+    const fused = demo.getByRole('list', { name: /fused/i }).locator('> li');
+    const both = await fused.count();
+    await demo.getByRole('switch', { name: /meaning/i }).click();
+    await expect(fused).toHaveCount(4);
+    expect(both).toBeGreaterThan(4);
+    for (let i = 0; i < 4; i++) await expect(fused.nth(i)).not.toContainText(/meaning #/i);
+    await demo.getByRole('switch', { name: /keyword/i }).click();
+    await expect(demo).toContainText(/both searches are off/i);
+  });
+
+  test('choosing another query changes the results', async ({ page }) => {
+    const demo = page.locator('#try-it');
+    const top = demo.getByRole('list', { name: /fused/i }).locator('> li').first();
+    const before = await top.textContent();
+    await demo.getByRole('radio').nth(1).check({ force: true });
+    await expect(top).not.toHaveText(before!);
+  });
+});
