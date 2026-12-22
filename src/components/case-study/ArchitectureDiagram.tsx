@@ -58,7 +58,7 @@ export function ArchitectureDiagram({ slug }: { slug: Slug }) {
       >
         <defs>
           <marker id={`ah-${slug}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#a07bff" />
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)" />
           </marker>
         </defs>
         {d.zones?.map((z) => (
