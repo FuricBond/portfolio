@@ -20,22 +20,33 @@ function layoutFor(w: number, h: number, textTop: number): Layout {
   return { S, x0: w - S - w * 0.015, y0: h - S + S * 0.02, step: Math.max(3.2, S / 120), fade: 1 };
 }
 
-/** Dots grouped by colour and quantised alpha, so each frame is ~16 fills instead of thousands. */
-function draw(ctx: CanvasRenderingContext2D, dots: Dot[], w: number, h: number, fade: number) {
+/** Half the side of a square with the same area as a circle of radius 1. */
+const SQUARE = Math.sqrt(Math.PI) / 2;
+
+/**
+ * Dots grouped by colour and quantised alpha, so each frame is ~16 fills instead of thousands.
+ * `square` skips the smooth edges of round dots, which cost slow phones four times as much per frame.
+ */
+function draw(ctx: CanvasRenderingContext2D, dots: Dot[], w: number, h: number, fade: number, square: boolean) {
   ctx.clearRect(0, 0, w, h);
   for (const accent of [false, true]) {
     for (let level = 1; level <= ALPHA_LEVELS; level++) {
       const lo = (level - 1) / ALPHA_LEVELS;
       const hi = level / ALPHA_LEVELS;
-      ctx.beginPath();
-      for (const d of dots) {
-        if (d.accent !== accent || d.a <= lo || d.a > hi) continue;
-        ctx.moveTo(d.x + d.r, d.y);
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      }
       const a = (hi * fade).toFixed(3);
       ctx.fillStyle = accent ? `rgba(160,123,255,${a})` : `rgba(226,220,248,${a})`;
-      ctx.fill();
+      if (!square) ctx.beginPath();
+      for (const d of dots) {
+        if (d.accent !== accent || d.a <= lo || d.a > hi) continue;
+        if (square) {
+          const s = d.r * SQUARE;
+          ctx.fillRect(d.x - s, d.y - s, s * 2, s * 2);
+        } else {
+          ctx.moveTo(d.x + d.r, d.y);
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        }
+      }
+      if (!square) ctx.fill();
     }
   }
 }
@@ -87,9 +98,10 @@ export function DotPortrait() {
         rng: Math.random,
       });
       if (w < MOBILE) dots = fadeAbove(dots, textTop - 10, 90);
-      if (enabled && first) scatter(dots, w, h, Math.random);
+      const flyIn = enabled && first;
+      if (flyIn) scatter(dots, w, h, Math.random);
       first = false;
-      draw(ctx, dots, w, h, fade);
+      draw(ctx, dots, w, h, fade, flyIn && w < MOBILE);
     };
 
     const settled = () => dots.every((d) => Math.abs(d.vx) + Math.abs(d.vy) < 0.02 && Math.abs(d.x - d.hx) + Math.abs(d.y - d.hy) < 0.3);
@@ -98,8 +110,9 @@ export function DotPortrait() {
       frame = 0;
       if (!visible || document.hidden) return;
       stepDots(dots, pointer, Math.max(50, 0.09 * w));
-      draw(ctx, dots, w, h, fade);
-      if (pointer || !settled()) frame = requestAnimationFrame(loop);
+      const moving = pointer !== null || !settled();
+      draw(ctx, dots, w, h, fade, moving && w < MOBILE);
+      if (moving) frame = requestAnimationFrame(loop);
     };
     const wake = () => {
       if (enabled && !frame) frame = requestAnimationFrame(loop);
