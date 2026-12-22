@@ -8,7 +8,7 @@ export function ProjectCard({ project }: { project: Project }) {
   const p = project;
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
-      <BrowserFrame urlBar={p.heroImage.urlBar} className="rounded-none border-0 border-b">
+      <BrowserFrame urlBar={p.heroImage.urlBar} plain={p.heroImage.src === null} className="rounded-none border-0 border-b">
         <div className="overflow-hidden">
           <div className="transition-transform duration-500 ease-out group-hover:scale-[1.04]">
             {/* Shares its name with the case-study hero, so the screenshot morphs between pages. */}

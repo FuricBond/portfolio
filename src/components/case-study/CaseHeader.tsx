@@ -48,7 +48,7 @@ export function CaseHeader({ project: p }: { project: Project }) {
         </MagneticButton>
       </div>
 
-      <BrowserFrame urlBar={p.heroImage.urlBar} className="mt-12 shadow-[0_30px_80px_rgba(0,0,0,.5),0_0_80px_rgba(160,123,255,.1)]">
+      <BrowserFrame urlBar={p.heroImage.urlBar} plain={p.heroImage.src === null} className="mt-12 shadow-[0_30px_80px_rgba(0,0,0,.5),0_0_80px_rgba(160,123,255,.1)]">
         <ViewTransition name={`shot-${p.slug}`} share="morph" default="none">
           <Screenshot image={p.heroImage} title={p.title} sizes="(min-width: 1152px) 1072px, 100vw" priority />
         </ViewTransition>
