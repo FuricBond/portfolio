@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import * as siteModule from '@/content/site';
-import { proofStats, techStack, experiments, whatIDo } from '@/content/site';
+import { areas, hero, proofStats, techStack, experiments, whatIDo } from '@/content/site';
 import { getProjects } from '@/content/projects';
 
 test('proof stats match the résumé', () =>
@@ -28,3 +28,11 @@ test('six experiments, each linking to a FuricBond repo', () => {
 
 test('what-I-do has the three tabs in order', () =>
   expect(whatIDo.map((t) => t.id)).toEqual(['ml', 'mlops', 'fullstack']));
+
+test('every tool, tab and role belongs to an area, and each area takes a different project colour', () => {
+  expect(new Set(Object.values(areas).map((a) => a.project)).size).toBe(3);
+  expect(whatIDo.map((t) => t.id)).toEqual(Object.keys(areas));
+  expect(hero.roles.map((r) => r.area)).toEqual(['ml', 'mlops', 'fullstack']);
+  for (const area of ['ml', 'mlops', 'fullstack', null]) expect(techStack.filter((t) => t.area === area).length, String(area)).toBeGreaterThan(1);
+  expect(techStack.filter((t) => t.area === null).map((t) => t.name)).toEqual(['Python', 'C++']);
+});
