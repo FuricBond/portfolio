@@ -2,9 +2,10 @@ import { proofStats } from '@/content/site';
 import { formatCount } from '@/lib/count';
 import { CountUp } from './CountUp';
 
+/** Vidal chose to keep this section in its first look: violet numbers on near-black, in a ruled grid. */
 export function ProofStrip() {
   return (
-    <section aria-label="Highlights in numbers" data-testid="proof-strip" className="border-y border-line">
+    <section aria-label="Highlights in numbers" data-testid="proof-strip" data-tone="violet" className="border-y border-line md:mb-12">
       <ul className="mx-auto grid max-w-7xl grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         {proofStats.map((s, i) => (
           <li
