@@ -29,7 +29,7 @@ const projects: Project[] = [
     heroImage: {
       src: '/work/research-connect-ai/search.webp',
       alt: 'ResearchConnect AI literature search results with filters and ranked papers',
-      urlBar: 'research-connect-ai.vercel.app/search',
+      urlBar: 'research-connect-ai.vercel.app',
     },
     highlightImages: [
       {
