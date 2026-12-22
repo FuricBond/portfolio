@@ -2,6 +2,9 @@ import type { Glyph } from '@/lib/glyphs';
 
 export type Slug = 'research-connect-ai' | 'etaflow' | 'smart-agriculture' | 'lost-and-found';
 
+/** A kind of work. */
+export type Area = 'ml' | 'mlops' | 'fullstack';
+
 /** What to draw where there is no screenshot: a dot picture, a short flow, weighted bars or one big figure. */
 export type Art =
   | { kind: 'glyph'; glyph: Glyph }
@@ -12,7 +15,7 @@ export type Art =
 /** A screenshot in a browser frame, or artwork while there is no screenshot. `alt` describes whichever is shown. */
 export type ProjectImage =
   | { src: string; alt: string; urlBar: string }
-  | { src: null; alt: string; urlBar: string; art: Art };
+  | { src: null; alt: string; art: Art };
 
 /** A display-ready metric, e.g. `{ value: '58K+', label: 'papers indexed' }`. */
 export type Metric = { value: string; label: string };
@@ -42,7 +45,6 @@ export type Diagram = {
 
 export type Project = {
   slug: Slug;
-  index: 1 | 2 | 3 | 4;
   title: string;
   pitch: string;
   cardDescription: string;
