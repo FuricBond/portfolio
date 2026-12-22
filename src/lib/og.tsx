@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { availability } from '@/content/site';
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -58,7 +59,7 @@ export function OgFrame({ label, title, chip, footer }: { label: string; title: 
         <span>{footer}</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ width: 14, height: 14, borderRadius: 999, background: '#35d07f' }} />
-          Open to internships
+          {availability}
         </span>
       </div>
     </div>
