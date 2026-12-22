@@ -4,10 +4,10 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { RevealHeading } from '@/components/layout/RevealHeading';
+import { SectionTitle } from '@/components/layout/SectionTitle';
 import { useMotion } from '@/components/layout/MotionProvider';
 import { getProjects } from '@/content/projects';
-import { sections } from '@/content/site';
+import { sectionTitles } from '@/content/site';
 import { scrollToY } from '@/lib/lenis';
 import { ProjectCard } from './ProjectCard';
 
@@ -65,13 +65,10 @@ export function WorkSection() {
   return (
     <section id="work" ref={sectionRef} aria-labelledby="work-title" className="overflow-x-clip py-20 md:flex md:min-h-svh md:flex-col md:justify-center md:py-8">
       <div className="mx-auto flex w-full max-w-7xl items-end justify-between gap-6 px-5 md:px-10">
-        <div>
-          <p className="label-mono">{sections.work.label}</p>
-          <RevealHeading id="work-title" className="mt-3 text-5xl font-bold tracking-[-0.03em] md:text-6xl">
-            {sections.work.title}
-          </RevealHeading>
-        </div>
-        <p className="work-hint hidden font-mono text-xs text-muted md:block">scroll → moves sideways</p>
+        <SectionTitle id="work-title" reveal>
+          {sectionTitles.work}
+        </SectionTitle>
+        <p className="work-hint hidden text-sm text-muted md:block">Keep scrolling to see all four</p>
       </div>
       <div ref={trackRef} data-testid="work-track" className="work-track mt-10 px-5 md:mt-8 md:px-10">
         {getProjects().map((p) => (

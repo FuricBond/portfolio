@@ -47,13 +47,14 @@ test('on phones the work track swipes instead of pinning', async ({ page }, info
   expect(snap).toContain('x');
 });
 
-test('with motion off the cards stack vertically', async ({ page }, info) => {
+test('with motion off the cards sit in a plain two-column grid', async ({ page }, info) => {
   test.skip(info.project.name !== 'reduced', 'reduced only');
   await page.goto('/');
   const cards = page.locator('#work article');
-  const first = (await cards.nth(0).boundingBox())!;
-  const second = (await cards.nth(1).boundingBox())!;
-  expect(second.y).toBeGreaterThan(first.y + first.height - 1);
+  const [first, second, third] = await Promise.all([0, 1, 2].map(async (i) => (await cards.nth(i).boundingBox())!));
+  expect(second.y).toBe(first.y);
+  expect(second.x).toBeGreaterThan(first.x + first.width - 1);
+  expect(third.y).toBeGreaterThan(first.y + first.height - 1);
   await expect(page.locator('.pin-spacer #work')).toHaveCount(0);
 });
 
