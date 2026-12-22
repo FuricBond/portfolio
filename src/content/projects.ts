@@ -112,7 +112,7 @@ const projects: Project[] = [
       { value: '99.55%', label: 'crop recommendation accuracy, 22 crops' },
       { value: '0.88', label: 'R² for yield prediction' },
     ],
-    heroImage: placeholder('Smart Agriculture AI dashboard', 'smart-agriculture · dashboard'),
+    heroImage: artwork('Dot artwork of a leaf with one highlighted spot, like a Grad-CAM heatmap', 'smart-agriculture', { kind: 'glyph', glyph: 'leaf' }),
     highlightImages: [
       placeholder('Leaf disease result with a Grad-CAM heatmap', 'smart-agriculture · diagnose'),
       placeholder('Top-3 crop recommendations from soil and climate inputs', 'smart-agriculture · recommend'),
