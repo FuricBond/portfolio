@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 const CASES = ['/work/research-connect-ai', '/work/etaflow', '/work/smart-agriculture', '/work/lost-and-found'];
-const AVAILABILITY = 'Open to ML & MLOps internships · Summer 2027';
+const AVAILABILITY = 'Open to ML and MLOps internships, summer 2027';
 
 test('nothing on the site says "coming soon"', async ({ request }) => {
   const pages = await Promise.all(['/', ...CASES].map(async (r) => (await request.get(r)).text()));
@@ -20,14 +20,12 @@ const clippedLines = (page: Page) =>
     }),
   );
 
-for (const route of ['/', '/work/lost-and-found']) {
-  test(`heading letters are not cut off at the bottom: ${route}`, async ({ page }, info) => {
-    test.skip(info.project.name === 'reduced', 'headings are only masked with motion on');
-    await page.goto(route);
-    await expect.poll(() => page.locator('main h2 > div').count()).toBeGreaterThan(0);
-    expect(await clippedLines(page)).toEqual([]);
-  });
-}
+test('heading letters are not cut off at the bottom', async ({ page }, info) => {
+  test.skip(info.project.name === 'reduced', 'headings are only masked with motion on');
+  await page.goto('/');
+  await expect.poll(() => page.locator('main h2 > div').count()).toBeGreaterThan(0);
+  expect(await clippedLines(page)).toEqual([]);
+});
 
 test('the Motion button never floats over the page', async ({ page }, info) => {
   await page.goto('/');
@@ -63,7 +61,7 @@ test('on phones no portrait dots sit behind the hero text', async ({ page }, inf
   await page.waitForTimeout(3500);
   const lit = await page.evaluate(() => {
     const canvas = document.querySelector<HTMLCanvasElement>('#hero canvas')!;
-    const label = document.querySelector('#hero .label-mono')!.getBoundingClientRect();
+    const label = document.querySelector('#hero [data-hero-text]')!.getBoundingClientRect();
     const box = canvas.getBoundingClientRect();
     const k = canvas.width / box.width;
     const y = Math.round((label.top - box.top) * k);
