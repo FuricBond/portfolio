@@ -6,6 +6,7 @@ import './globals.css';
 import { Footer } from '@/components/layout/Footer';
 import { MotionProvider } from '@/components/layout/MotionProvider';
 import { Nav } from '@/components/layout/Nav';
+import { NavigationMark } from '@/components/layout/NavigationMark';
 import { ScrollProgress } from '@/components/layout/ScrollProgress';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { contact } from '@/content/site';
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="min-h-dvh">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
         <MotionProvider>
+          <NavigationMark />
           <SmoothScroll />
           <ScrollProgress />
           <Nav />

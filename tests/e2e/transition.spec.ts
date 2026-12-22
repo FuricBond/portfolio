@@ -40,3 +40,24 @@ test('with motion off the card still opens its case study cleanly', async ({ pag
   await expect(page.locator('h1')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+/** Whether the page has a visible fade-in. Motion off keeps the animation but makes it last no time. */
+const fadesIn = (page: import('@playwright/test').Page) =>
+  page.locator('main').evaluate((el) => {
+    const { animationName, animationDuration } = getComputedStyle(el);
+    return animationName === 'page-in' && parseFloat(animationDuration) > 0.01;
+  });
+
+test('a case study opened from a link shows at once, without fading in', async ({ page }) => {
+  await page.goto('/work/research-connect-ai');
+  await page.waitForLoadState('networkidle');
+  expect(await fadesIn(page)).toBe(false);
+});
+
+test('moving to a case study inside the site fades it in, unless motion is off', async ({ page }, info) => {
+  await page.goto('/work/research-connect-ai');
+  await page.getByRole('link', { name: /etaflow/i }).last().click();
+  await expect(page).toHaveURL(/\/work\/etaflow$/);
+  await expect(page.locator('h1')).toHaveText('ETAFlow');
+  expect(await fadesIn(page)).toBe(info.project.name !== 'reduced');
+});

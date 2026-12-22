@@ -273,13 +273,13 @@ html[data-motion='off']::view-transition-new(*) {
   animation-delay: 0s !important;
 }
 
-/* Case-study pages fade in; this is all browsers without view transitions get. */
+/* Case studies fade in when reached from inside the site (NavigationMark), never on a direct visit. */
 @keyframes page-in {
   from {
     opacity: 0;
   }
 }
-.page-in {
+html[data-navigated] .page-in {
   animation: page-in 200ms ease-out;
 }
 
