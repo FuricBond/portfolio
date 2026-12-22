@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import type { ProjectImage } from '@/content/types';
+import { ProjectArt } from './ProjectArt';
 
 type Props = {
   image: ProjectImage;
@@ -10,10 +11,11 @@ type Props = {
 };
 
 /**
- * A screenshot cropped to its top-left, or — while the real one is missing — a striped placeholder
+ * A screenshot cropped to its top-left, or — while the real one is missing — artwork or a striped placeholder
  * in the site's style. The placeholder makes no network request.
  */
 export function Screenshot({ image, title, sizes, priority, className = 'aspect-[16/10]' }: Props) {
+  if (image.src === null && image.art) return <ProjectArt art={image.art} alt={image.alt} className={className} />;
   if (!image.src) {
     return (
       <div

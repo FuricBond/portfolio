@@ -21,9 +21,9 @@ test('only ResearchConnect has a live link', async ({ page }) => {
 test('projects without screenshots show the striped placeholder', async ({ page }) => {
   await page.goto('/');
   const cards = page.locator('#work article');
-  await expect(cards.nth(0).locator('[data-placeholder]')).toHaveCount(0);
+  await expect(cards.nth(0).locator('[data-placeholder], [data-art]')).toHaveCount(0);
   await expect(cards.nth(0).locator('img')).toHaveCount(1);
-  for (const i of [1, 2, 3]) await expect(cards.nth(i).locator('[data-placeholder]')).toHaveCount(1);
+  for (const i of [1, 2, 3]) await expect(cards.nth(i).locator('[data-placeholder], [data-art]')).toHaveCount(1);
 });
 
 test('no image, script or document request fails', async ({ page }) => {
