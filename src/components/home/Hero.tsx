@@ -35,11 +35,11 @@ export function Hero() {
               {hero.secondaryCta.label}
             </MagneticButton>
           </div>
+          <p className="mt-7 flex items-center gap-2.5 font-mono text-xs md:text-sm">
+            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-ok shadow-[0_0_10px_var(--ok)]" />
+            {hero.badge}
+          </p>
         </div>
-        <p className="mt-10 flex items-center gap-2 font-mono text-xs text-muted md:absolute md:bottom-8 md:left-10 md:mt-0">
-          <span aria-hidden className="h-2 w-2 rounded-full bg-ok shadow-[0_0_10px_var(--ok)]" />
-          {hero.badge}
-        </p>
       </div>
     </section>
   );

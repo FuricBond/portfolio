@@ -12,7 +12,7 @@ test('hero buttons point at the work section and the résumé', async ({ page })
   const hero = page.locator('#hero');
   await expect(hero.getByRole('link', { name: 'See my projects' })).toHaveAttribute('href', '#work');
   await expect(hero.getByRole('link', { name: 'Download résumé' })).toHaveAttribute('href', '/resume.pdf');
-  await expect(hero).toContainText('Open to internships');
+  await expect(hero).toContainText('Open to ML & MLOps internships');
 });
 
 test('the dot portrait canvas is decorative', async ({ page }) => {

@@ -1,5 +1,8 @@
 import type { CountStat } from './types';
 
+/** What Vidal is looking for. Shown in the hero, the contact section, case studies and link previews. */
+export const availability = 'Open to ML & MLOps internships · Summer 2027';
+
 /** Home-page copy. Source: spec §8 (approved drafts) and the résumé. */
 
 export const hero = {
@@ -11,7 +14,7 @@ export const hero = {
     'AI & Data Science student at VIT Pune. I train models and ship them, from PyTorch to production on AWS.',
   primaryCta: { label: 'See my projects', href: '#work' },
   secondaryCta: { label: 'Download résumé', href: '/resume.pdf' },
-  badge: 'Open to internships',
+  badge: availability,
 };
 
 export const proofStats: CountStat[] = [
