@@ -149,7 +149,7 @@ const projects: Project[] = [
       { value: '17', label: 'automated tests passing' },
       { value: '1', label: 'published patent application' },
     ],
-    heroImage: placeholder('Lost & Found match results with scores', 'lost-and-found · matches'),
+    heroImage: artwork('Dot artwork of the same backpack in two photos, joined by matching points', 'lost-and-found', { kind: 'glyph', glyph: 'match' }),
     highlightImages: [
       placeholder('Reporting a lost item with photos', 'lost-and-found · report'),
       placeholder('Ranked matches with the score breakdown', 'lost-and-found · matches'),
