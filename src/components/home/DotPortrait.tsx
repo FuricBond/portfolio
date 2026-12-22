@@ -2,11 +2,12 @@
 
 import { useEffect, useRef } from 'react';
 import { useMotion } from '@/components/layout/MotionProvider';
-import { fadeAbove, sampleDots, scatter, stepDots, type Dot } from '@/lib/dots';
+import { fadeAbove, groupDots, sampleDots, scatter, stepDots, type Dot, type DotGroup } from '@/lib/dots';
+import { HEAT } from '@/lib/palette';
 
 const SRC = '/portrait/cutout.png';
 const MOBILE = 768;
-const ALPHA_LEVELS = 8;
+const ALPHA_LEVELS = 6;
 
 type Layout = { S: number; x0: number; y0: number; step: number; fade: number };
 
@@ -24,34 +25,34 @@ function layoutFor(w: number, h: number, textTop: number): Layout {
 const SQUARE = Math.sqrt(Math.PI) / 2;
 
 /**
- * Dots grouped by colour and quantised alpha, so each frame is ~16 fills instead of thousands.
- * `square` skips the smooth edges of round dots, which cost slow phones four times as much per frame.
+ * One fill per group of dots. `square` skips the smooth edges of round dots, which cost slow phones four times
+ * as much per frame.
  */
-function draw(ctx: CanvasRenderingContext2D, dots: Dot[], w: number, h: number, fade: number, square: boolean) {
+function draw(ctx: CanvasRenderingContext2D, groups: DotGroup[], w: number, h: number, fade: number, square: boolean) {
   ctx.clearRect(0, 0, w, h);
-  for (const accent of [false, true]) {
-    for (let level = 1; level <= ALPHA_LEVELS; level++) {
-      const lo = (level - 1) / ALPHA_LEVELS;
-      const hi = level / ALPHA_LEVELS;
-      const a = (hi * fade).toFixed(3);
-      ctx.fillStyle = accent ? `rgba(160,123,255,${a})` : `rgba(226,220,248,${a})`;
-      if (!square) ctx.beginPath();
+  for (const { tone, alpha, dots } of groups) {
+    ctx.globalAlpha = alpha * fade;
+    ctx.fillStyle = HEAT[tone];
+    if (square) {
       for (const d of dots) {
-        if (d.accent !== accent || d.a <= lo || d.a > hi) continue;
-        if (square) {
-          const s = d.r * SQUARE;
-          ctx.fillRect(d.x - s, d.y - s, s * 2, s * 2);
-        } else {
-          ctx.moveTo(d.x + d.r, d.y);
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        }
+        const s = d.r * SQUARE;
+        ctx.fillRect(d.x - s, d.y - s, s * 2, s * 2);
       }
-      if (!square) ctx.fill();
+      continue;
     }
+    ctx.beginPath();
+    for (const d of dots) {
+      ctx.moveTo(d.x + d.r, d.y);
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    }
+    ctx.fill();
   }
 }
 
-/** Vidal's photo rebuilt from dots that scatter around the pointer and spring back (spec §8.01). */
+/**
+ * Vidal's photo rebuilt from dots that scatter around the pointer and spring back (spec §8.01), coloured like a
+ * model's attention heatmap: the dots fly in mixed up and sort themselves from indigo to amber.
+ */
 export function DotPortrait() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { enabled } = useMotion();
@@ -63,6 +64,7 @@ export function DotPortrait() {
     if (!canvas || !host || !ctx) return;
 
     let dots: Dot[] = [];
+    let groups: DotGroup[] = [];
     let w = 0;
     let h = 0;
     let fade = 1;
@@ -81,8 +83,8 @@ export function DotPortrait() {
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (!img) return;
-      const label = host.querySelector('[data-hero-text]');
-      const textTop = label ? label.getBoundingClientRect().top - rect.top : h * 0.55;
+      const text = host.querySelector('[data-hero-text]');
+      const textTop = text ? text.getBoundingClientRect().top - rect.top : h * 0.55;
       const L = layoutFor(w, h, textTop);
       fade = L.fade;
       const n = Math.max(1, Math.floor(L.S / L.step));
@@ -94,14 +96,14 @@ export function DotPortrait() {
         step: L.step,
         originX: L.x0,
         originY: L.y0,
-        accentRatio: 0.05,
-        rng: Math.random,
+        tones: HEAT.length,
       });
       if (w < MOBILE) dots = fadeAbove(dots, textTop - 10, 90);
+      groups = groupDots(dots, ALPHA_LEVELS);
       const flyIn = enabled && first;
       if (flyIn) scatter(dots, w, h, Math.random);
       first = false;
-      draw(ctx, dots, w, h, fade, flyIn && w < MOBILE);
+      draw(ctx, groups, w, h, fade, flyIn && w < MOBILE);
     };
 
     const settled = () => dots.every((d) => Math.abs(d.vx) + Math.abs(d.vy) < 0.02 && Math.abs(d.x - d.hx) + Math.abs(d.y - d.hy) < 0.3);
@@ -111,7 +113,7 @@ export function DotPortrait() {
       if (!visible || document.hidden) return;
       stepDots(dots, pointer, Math.max(50, 0.09 * w));
       const moving = pointer !== null || !settled();
-      draw(ctx, dots, w, h, fade, moving && w < MOBILE);
+      draw(ctx, groups, w, h, fade, moving && w < MOBILE);
       if (moving) frame = requestAnimationFrame(loop);
     };
     const wake = () => {
