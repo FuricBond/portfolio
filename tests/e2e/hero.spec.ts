@@ -12,7 +12,7 @@ test('hero buttons point at the work section and the résumé', async ({ page })
   const hero = page.locator('#hero');
   await expect(hero.getByRole('link', { name: 'See my projects' })).toHaveAttribute('href', '#work');
   await expect(hero.getByRole('link', { name: 'Download résumé' })).toHaveAttribute('href', '/resume.pdf');
-  await expect(hero).toContainText('Open to ML & MLOps internships');
+  await expect(hero).toContainText('Open to ML and MLOps internships');
 });
 
 test('the dot portrait canvas is decorative', async ({ page }) => {
@@ -24,17 +24,17 @@ test('the role roller cycles when motion is on', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'desktop only');
   await page.goto('/');
   const roller = page.getByTestId('role-roller');
-  await expect(roller).toHaveText('ML ENGINEER');
-  await expect(roller).toHaveText('MLOPS BUILDER', { timeout: 4000 });
+  await expect(roller).toHaveText('ML engineer');
+  await expect(roller).toHaveText('MLOps builder', { timeout: 4000 });
 });
 
 test('with motion off the roller stays on the first role', async ({ page }, info) => {
   test.skip(info.project.name !== 'reduced', 'reduced only');
   await page.goto('/');
   const roller = page.getByTestId('role-roller');
-  await expect(roller).toHaveText('ML ENGINEER');
+  await expect(roller).toHaveText('ML engineer');
   await page.waitForTimeout(3000);
-  await expect(roller).toHaveText('ML ENGINEER');
+  await expect(roller).toHaveText('ML engineer');
 });
 
 test('roles are announced once as static text', async ({ page }) => {
