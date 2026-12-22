@@ -81,7 +81,7 @@ export function FusionDemo() {
                 </span>
                 <span
                   aria-hidden
-                  className={`relative h-5 w-9 shrink-0 rounded-full border transition-colors ${
+                  className={`relative h-5 w-9 shrink-0 rounded-full border forced-color-adjust-none transition-colors ${
                     on[c.key] ? 'border-accent bg-accent' : 'border-edge bg-bg group-hover:border-accent'
                   }`}
                 >

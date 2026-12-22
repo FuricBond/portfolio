@@ -79,7 +79,7 @@ export function MatchDemo() {
                     {SIGNALS.map((s) => (
                       <span
                         key={s.key}
-                        className="h-full first:rounded-l-full"
+                        className="h-full forced-color-adjust-none first:rounded-l-full"
                         style={{ width: `${item.parts[s.key] * 100}%`, background: s.color }}
                       />
                     ))}
@@ -113,7 +113,7 @@ export function MatchDemo() {
                 <label key={s.key} className="block">
                   <span className="flex items-baseline justify-between gap-3 text-sm">
                     <span className="flex items-center gap-2">
-                      <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: s.color }} />
+                      <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-[3px] forced-color-adjust-none" style={{ background: s.color }} />
                       {s.label}
                       {isKm && <span className="text-muted">{value} km</span>}
                     </span>

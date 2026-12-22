@@ -13,8 +13,6 @@
   --edge: #484848;
   --text: #f2f2f2;
   --muted: #9e9e9e;
-  --hot: #ffbe2b;
-  --ok: #00ba7a;
   --heat-1: #737afc;
   --heat-2: #ea48ac;
   --heat-3: #ff7721;
@@ -377,4 +375,28 @@ html[data-motion='off']::view-transition-new(*) {
 }
 html[data-navigated] .page-in {
   animation: page-in 200ms ease-out;
+}
+
+/* Windows high contrast mode paints over every fill, so shapes need a border and choices a system colour. */
+@media (forced-colors: active) {
+  .ball,
+  .rounded-full:is(a, button, label, li) {
+    border: 1px solid;
+  }
+  .rounded-full:is([aria-selected='true'], [aria-pressed='true'], :has(:checked)) {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none; /* or the browser puts a plain box behind the text and hides it */
+  }
+  [aria-pressed='true']:not(.rounded-full) {
+    border: 2px solid Highlight;
+  }
+  .rounded-full[data-dim] {
+    border-style: dashed;
+    color: GrayText;
+  }
+  .heat-line,
+  .heat-bar {
+    forced-color-adjust: none;
+  }
 }
