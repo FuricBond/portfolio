@@ -30,9 +30,11 @@ test('every project has 3–4 numbers and 3 highlight images', () =>
     expect(p.highlightImages).toHaveLength(3);
   }));
 
-test('only ResearchConnect ships screenshots today', () =>
+test('every project image is a real screenshot or artwork, never an empty slot', () =>
   getProjects().forEach((p) => {
-    const srcs = [p.heroImage, ...p.highlightImages].map((i) => i.src);
-    if (p.slug === 'research-connect-ai') srcs.forEach((s) => expect(s).toMatch(/^\/work\/research-connect-ai\/.+\.webp$/));
-    else srcs.forEach((s) => expect(s).toBeNull());
+    for (const img of [p.heroImage, ...p.highlightImages]) {
+      expect(img.alt.length).toBeGreaterThan(10);
+      if (img.src === null) expect(img.art, `${p.slug}: ${img.alt}`).toBeTruthy();
+      else expect(img.src).toMatch(new RegExp(`^/work/${p.slug}/.+\\.webp$`));
+    }
   }));

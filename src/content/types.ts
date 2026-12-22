@@ -9,8 +9,10 @@ export type Art =
   | { kind: 'bars'; rows: { label: string; percent: number }[] }
   | { kind: 'figure'; value: string; label: string };
 
-/** A screenshot. `src: null` renders the artwork instead, or the striped placeholder while there is none. */
-export type ProjectImage = { src: string | null; alt: string; urlBar: string; art?: Art };
+/** A screenshot in a browser frame, or artwork while there is no screenshot. `alt` describes whichever is shown. */
+export type ProjectImage =
+  | { src: string; alt: string; urlBar: string }
+  | { src: null; alt: string; urlBar: string; art: Art };
 
 /** A display-ready metric, e.g. `{ value: '58K+', label: 'papers indexed' }`. */
 export type Metric = { value: string; label: string };

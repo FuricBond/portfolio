@@ -41,12 +41,14 @@ test('ResearchConnect links its live demo and shows real screenshots', async ({ 
   await page.goto('/work/research-connect-ai');
   await expect(page.getByRole('link', { name: /live demo/i })).toHaveAttribute('href', 'https://research-connect-ai.vercel.app');
   await expect(page.locator('main img')).toHaveCount(4);
-  await expect(page.locator('main :is([data-placeholder], [data-art])')).toHaveCount(0);
+  await expect(page.locator('main [data-art]')).toHaveCount(0);
 });
 
-test('projects without screenshots use placeholders on their case study', async ({ page }) => {
+test('projects without screenshots show labelled artwork on their case study', async ({ page }) => {
   await page.goto('/work/smart-agriculture');
-  await expect(page.locator('main :is([data-placeholder], [data-art])')).toHaveCount(4);
+  const art = page.locator('main [data-art]');
+  await expect(art).toHaveCount(4);
+  for (let i = 0; i < 4; i++) await expect(art.nth(i)).toHaveAttribute('aria-label', /.{10,}/);
   await expect(page.locator('main img')).toHaveCount(0);
 });
 

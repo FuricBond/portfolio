@@ -13,7 +13,7 @@ export function ProjectCard({ project }: { project: Project }) {
           <div className="transition-transform duration-500 ease-out group-hover:scale-[1.04]">
             {/* Shares its name with the case-study hero, so the screenshot morphs between pages. */}
             <ViewTransition name={`shot-${p.slug}`} share="morph" default="none">
-              <Screenshot image={p.heroImage} title={p.title} sizes="(min-width: 768px) 46vw, 85vw" />
+              <Screenshot image={p.heroImage} sizes="(min-width: 768px) 46vw, 85vw" />
             </ViewTransition>
           </div>
         </div>

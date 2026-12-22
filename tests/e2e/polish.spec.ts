@@ -3,6 +3,11 @@ import { test, expect, type Page } from '@playwright/test';
 const CASES = ['/work/research-connect-ai', '/work/etaflow', '/work/smart-agriculture', '/work/lost-and-found'];
 const AVAILABILITY = 'Open to ML & MLOps internships · Summer 2027';
 
+test('nothing on the site says "coming soon"', async ({ request }) => {
+  const pages = await Promise.all(['/', ...CASES].map(async (r) => (await request.get(r)).text()));
+  pages.forEach((html) => expect(html).not.toMatch(/coming soon/i));
+});
+
 /** Lines whose mask is too short to show letters that hang below the baseline (g, y, p). */
 const clippedLines = (page: Page) =>
   page.locator('main :is(h1, h2)').evaluateAll((hs) =>

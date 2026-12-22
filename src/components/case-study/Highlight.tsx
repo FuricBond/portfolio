@@ -18,7 +18,7 @@ export function Highlight({ project, kicker, title, image, children }: Props) {
     <div className="grid items-center gap-6 border-b border-line py-10 last:border-b-0 md:grid-cols-[1.25fr_1fr] md:gap-12">
       <div className={`fade-up ${imageRight ? 'md:order-2' : ''}`}>
         <BrowserFrame urlBar={img.urlBar} plain={img.src === null}>
-          <Screenshot image={img} title={project.title} sizes="(min-width: 768px) 560px, 100vw" />
+          <Screenshot image={img} sizes="(min-width: 768px) 560px, 100vw" />
         </BrowserFrame>
       </div>
       <div className={imageRight ? 'md:order-1' : ''}>
