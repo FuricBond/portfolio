@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { sections, whatIDo } from '@/content/site';
+import { SectionTitle } from '@/components/layout/SectionTitle';
+import { areas, sectionTitles, whatIDo } from '@/content/site';
 import { DotWave } from './DotWave';
 
 export function WhatIDo() {
@@ -30,11 +31,9 @@ export function WhatIDo() {
   const tab = whatIDo[active];
 
   return (
-    <section id="about" aria-labelledby="about-title" className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-20">
-      <h2 id="about-title" className="label-mono">
-        {sections.about.label}
-      </h2>
-      <div role="tablist" aria-label="What I do" className="mt-6 flex gap-2" onKeyDown={onKeyDown}>
+    <section id="about" data-project={areas[tab.id].project} aria-labelledby="about-title" className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-20">
+      <SectionTitle id="about-title">{sectionTitles.about}</SectionTitle>
+      <div role="tablist" aria-label="What I do" className="mt-8 inline-flex gap-1 rounded-full bg-surface p-1 transition-colors" onKeyDown={onKeyDown}>
         {whatIDo.map((t, i) => (
           <button
             key={t.id}
@@ -48,8 +47,8 @@ export function WhatIDo() {
             aria-controls="whatido-panel"
             tabIndex={i === active ? 0 : -1}
             onClick={() => setActive(i)}
-            className={`rounded-lg border px-4 py-2 text-sm transition-colors ${
-              i === active ? 'border-accent bg-accent font-bold text-accent-ink' : 'border-line text-text hover:border-accent'
+            className={`rounded-full px-4 py-2 text-sm transition-colors ${
+              i === active ? 'bg-accent font-bold text-bg' : 'font-medium text-muted hover:text-text'
             }`}
           >
             {t.label}
@@ -59,7 +58,7 @@ export function WhatIDo() {
       <div className="mt-8 grid items-center gap-10 md:grid-cols-2 md:gap-16">
         <DotWave tab={tab.id} />
         <div id="whatido-panel" role="tabpanel" aria-labelledby={`tab-${tab.id}`} tabIndex={0}>
-          <h3 className="text-4xl font-bold tracking-[-0.03em] md:text-5xl">{tab.heading}</h3>
+          <h3 className="text-3xl font-bold tracking-[-0.03em] md:text-4xl">{tab.heading}</h3>
           <p className="mt-4 max-w-md text-lg leading-relaxed text-muted">{tab.body}</p>
         </div>
       </div>

@@ -33,6 +33,6 @@ test('the patent spotlight shows the published application', async ({ page }) =>
   const patent = page.locator('#patent');
   await patent.scrollIntoViewIfNeeded();
   await expect(patent.getByText('202621012931')).toBeVisible();
-  await expect(patent).toContainText('PUBLISHED');
+  await expect(patent).toContainText('Published');
   await expect(patent).toContainText('Automated Image-Based System for Identifying Lost and Found Items');
 });
