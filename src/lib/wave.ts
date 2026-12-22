@@ -1,8 +1,9 @@
+import type { Area } from '@/content/types';
+
 export type WaveParams = [number, number, number];
-export type WaveTab = 'ml' | 'mlops' | 'fullstack';
 
 /** Wave shape per "What I do" tab: [x frequency, y frequency, amplitude]. */
-export const WAVES: Record<WaveTab, WaveParams> = {
+export const WAVES: Record<Area, WaveParams> = {
   ml: [1.2, 0.9, 1],
   mlops: [3.2, 0.4, 2.2],
   fullstack: [0.6, 2.4, 0.5],
