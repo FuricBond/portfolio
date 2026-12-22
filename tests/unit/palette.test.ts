@@ -116,3 +116,9 @@ test('every project has its own colour', () => {
   expect(Object.keys(PROJECT_COLORS)).toEqual(getProjects().map((p) => p.slug));
   expect(new Set(Object.values(PROJECT_COLORS)).size).toBe(4);
 });
+
+test('outlined buttons on the amber block are easy to see', () => {
+  const outline = rule("[data-tone='hot']").match(/--outline: (#[0-9a-f]{6});/)?.[1];
+  expect(outline).toBeDefined();
+  expect(contrast(outline!, COLORS.hot)).toBeGreaterThanOrEqual(4.5);
+});

@@ -16,7 +16,8 @@ const styles = {
   solid: 'bg-hot text-bg font-bold hover:bg-text',
   // The project's own colour, inside its panel.
   accent: 'bg-accent text-bg font-bold hover:bg-tint',
-  quiet: 'bg-raised text-text font-medium hover:bg-edge',
+  // The outline only shows on amber blocks, where the fill alone is hard to see.
+  quiet: 'bg-raised text-text font-medium inset-ring-[1.5px] inset-ring-outline hover:bg-edge',
 };
 
 const MAX_SHIFT = 6;

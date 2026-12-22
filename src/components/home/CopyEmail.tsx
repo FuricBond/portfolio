@@ -21,7 +21,7 @@ export function CopyEmail({ email }: { email: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <div className="inline-flex max-w-full items-center gap-1 rounded-full border border-edge py-2 pr-2 pl-4 md:gap-2 md:pl-5">
+      <div className="inline-flex max-w-full items-center gap-1 rounded-full border-[1.5px] border-outline py-2 pr-2 pl-4 md:gap-2 md:pl-5">
         <a ref={emailRef} href={`mailto:${email}`} className="truncate text-[clamp(0.8rem,4.2vw,1.125rem)] underline-offset-4 hover:underline md:text-2xl">
           {email}
         </a>

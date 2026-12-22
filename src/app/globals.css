@@ -88,6 +88,7 @@
   --raised: #e9a300;
   --line: #d99700;
   --edge: #ae7600;
+  --outline: #6c4c02;
   --hot: #141414;
   --ok: #141414;
   background: var(--bg);
@@ -112,6 +113,7 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-edge: var(--edge);
+  --color-outline: var(--outline);
   --color-accent: var(--accent);
   --color-tint: var(--tint);
   --color-hot: var(--hot);
