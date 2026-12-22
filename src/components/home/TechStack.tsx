@@ -148,7 +148,7 @@ export function TechStack() {
       id="tech-stack"
       aria-labelledby="tech-stack-title"
       data-physics={physics ? 'on' : undefined}
-      className="mx-auto max-w-7xl px-5 py-24 md:px-10 md:py-32"
+      className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-20"
     >
       <h2 id="tech-stack-title" className="label-mono">
         {sections.techStack.label}

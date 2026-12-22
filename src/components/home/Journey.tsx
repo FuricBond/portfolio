@@ -50,7 +50,7 @@ export function Journey() {
   );
 
   return (
-    <section id="journey" aria-labelledby="journey-title" className="mx-auto max-w-7xl px-5 py-24 md:px-10 md:py-32">
+    <section id="journey" aria-labelledby="journey-title" className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-20">
       <h2 id="journey-title" className="label-mono">
         {sections.journey.label}
       </h2>

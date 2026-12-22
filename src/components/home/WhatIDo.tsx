@@ -30,7 +30,7 @@ export function WhatIDo() {
   const tab = whatIDo[active];
 
   return (
-    <section id="about" aria-labelledby="about-title" className="mx-auto max-w-7xl px-5 py-24 md:px-10 md:py-32">
+    <section id="about" aria-labelledby="about-title" className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-20">
       <h2 id="about-title" className="label-mono">
         {sections.about.label}
       </h2>

@@ -2,7 +2,7 @@ import { allReposUrl, experiments, sections } from '@/content/site';
 
 export function MoreExperiments() {
   return (
-    <section id="experiments" aria-labelledby="experiments-title" className="mx-auto max-w-7xl px-5 py-24 md:px-10 md:py-32">
+    <section id="experiments" aria-labelledby="experiments-title" className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-20">
       <h2 id="experiments-title" className="label-mono">
         {sections.experiments.label}
       </h2>

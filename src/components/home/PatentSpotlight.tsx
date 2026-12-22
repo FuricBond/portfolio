@@ -3,7 +3,7 @@ import { patent, sections } from '@/content/site';
 
 export function PatentSpotlight() {
   return (
-    <section id="patent" aria-labelledby="patent-title" className="mx-auto max-w-7xl px-5 py-24 md:px-10 md:py-32">
+    <section id="patent" aria-labelledby="patent-title" className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-20">
       <div className="grid items-center gap-10 md:grid-cols-[1fr_1.5fr] md:gap-16">
         <div>
           <p className="label-mono">{sections.patent.label}</p>
