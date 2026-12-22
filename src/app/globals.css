@@ -1,26 +1,100 @@
 @import "tailwindcss";
 
-/* Design tokens (spec §6). Dark-only. */
+/*
+ * Design tokens. Dark-only. src/lib/palette.ts works these values out in OKLCH and repeats them for canvas and
+ * images; a test compares the two. The page is neutral charcoal. Colour comes from the heat scale (cold indigo
+ * to hot amber, like a Grad-CAM heatmap; amber is where to look or click) and from one hue per project.
+ */
 :root {
+  --bg: #141414;
+  --surface: #191919;
+  --raised: #242424;
+  --line: #2b2b2b;
+  --edge: #484848;
+  --text: #f2f2f2;
+  --muted: #9e9e9e;
+  --hot: #ffbe2b;
+  --ok: #00ba7a;
+  --heat-1: #737afc;
+  --heat-2: #ea48ac;
+  --heat-3: #ff7721;
+  --heat-4: #ffbe2b;
+  --accent: var(--text);
+  --tint: var(--text);
+  color-scheme: dark;
+}
+/* A project's hue, in shades for panels, lines and text. Everything inside takes them on. */
+[data-project='research-connect-ai'] {
+  --accent: #7c86fe;
+  --surface: #1d1f4b;
+  --raised: #2f336b;
+  --line: #393e6a;
+  --edge: #5b62a2;
+  --muted: #b8bcd5;
+  --tint: #cdd5ff;
+}
+[data-project='etaflow'] {
+  --accent: #f86d00;
+  --surface: #441302;
+  --raised: #62250f;
+  --line: #643323;
+  --edge: #99533c;
+  --muted: #d2b7ab;
+  --tint: #fdcbb3;
+}
+[data-project='smart-agriculture'] {
+  --accent: #00ba7a;
+  --surface: #002e1a;
+  --raised: #00472c;
+  --line: #134e34;
+  --edge: #277a55;
+  --muted: #abc5b6;
+  --tint: #b3e5c9;
+}
+[data-project='lost-and-found'] {
+  --accent: #ea48ac;
+  --surface: #3f112d;
+  --raised: #5c2244;
+  --line: #5f314a;
+  --edge: #925074;
+  --muted: #d0b5c2;
+  --tint: #f9c7e0;
+}
+/* An amber block: the same tokens turned round, so text and buttons on it come out dark. */
+[data-tone='hot'] {
+  --bg: #ffbe2b;
+  --text: #141414;
+  --muted: #503800;
+  --raised: #e9a300;
+  --line: #d99700;
+  --edge: #ae7600;
+  --hot: #141414;
+  --ok: #141414;
+  background: var(--bg);
+  color: var(--text);
+}
+/* The numbers section keeps the site's first colours. */
+[data-tone='violet'] {
   --bg: #07060b;
-  --surface: #0d0b14;
   --text: #eceaf5;
   --muted: rgba(236, 234, 245, 0.58);
   --line: rgba(236, 234, 245, 0.12);
   --accent: #a07bff;
-  --accent-ink: #0c0618;
-  --ok: #35d07f;
-  color-scheme: dark;
+  background: var(--bg);
+  color: var(--text);
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-raised: var(--raised);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-edge: var(--edge);
   --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
+  --color-tint: var(--tint);
+  --color-hot: var(--hot);
   --color-ok: var(--ok);
   --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
@@ -38,12 +112,12 @@ body {
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--hot);
+  color: var(--bg);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--text);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -101,72 +175,41 @@ html[data-motion='off'] *::after {
     flex: 0 0 min(46vw, 620px, calc((100svh - 430px) * 1.6));
   }
 }
+/* Pinned: the first card starts in line with the heading's container, the last one ends in line with it. */
+@media (min-width: 768px) and (min-height: 640px) {
+  html:not([data-motion='off']) .work-track {
+    padding-inline: max(2.5rem, calc((100% - 80rem) / 2 + 2.5rem));
+  }
+}
 /* Too short to pin (matches WorkSection's media query): a plain two-column grid. */
 @media (min-width: 768px) and (max-height: 639.98px) {
   .work-track {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: auto;
+    width: 100%;
     max-width: 80rem;
     margin-inline: auto;
-  }
-  .work-track > * {
-    flex: none;
   }
   .work-hint {
     display: none;
   }
 }
+/* Motion off: the same grid, or one column on phones. */
 html[data-motion='off'] .work-track {
-  flex-direction: column;
+  display: grid;
   overflow: visible;
   scroll-snap-type: none;
-  width: auto;
+  width: 100%;
   max-width: 80rem;
   margin-inline: auto;
 }
-html[data-motion='off'] .work-track > * {
-  flex: 0 0 auto;
+@media (min-width: 768px) {
+  html[data-motion='off'] .work-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 html[data-motion='off'] .work-hint {
   display: none;
-}
-
-/* Fade up as an element scrolls into view (scroll-driven; browsers without support just show it). */
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-/* Text only rises (no fade), so it never drops below AA contrast mid-animation. */
-@keyframes rise {
-  from {
-    transform: translateY(24px);
-  }
-  to {
-    transform: none;
-  }
-}
-@supports (animation-timeline: view()) {
-  .fade-up {
-    animation: fade-up linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 70%;
-  }
-  .rise {
-    animation: rise linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 70%;
-  }
-}
-html[data-motion='off'] .fade-up,
-html[data-motion='off'] .rise {
-  animation: none !important;
 }
 
 /* Heading masks reach below the line box, so letters that hang down (g, y, p) aren't cut off. */
@@ -177,32 +220,34 @@ html[data-motion='off'] .rise {
 
 /* Artwork for projects without a screenshot. Text scales with the frame. */
 .art {
-  background:
-    radial-gradient(60% 70% at 50% 45%, rgba(160, 123, 255, 0.14), transparent 75%),
-    radial-gradient(rgba(236, 234, 245, 0.07) 0.7px, transparent 0.9px) 0 0 / 11px 11px,
-    var(--surface);
+  background: color-mix(in oklab, var(--surface) 55%, var(--bg));
 }
 .art-text {
-  font-family: var(--font-mono);
-  font-size: clamp(10px, 2.7cqw, 15px);
+  font-size: clamp(11.5px, 3.3cqw, 20px);
   line-height: 1.3;
 }
 
-/* Violet glow card (patent spotlight). */
-.glow-card {
-  background: linear-gradient(160deg, rgba(160, 123, 255, 0.1), transparent 60%), var(--surface);
-  box-shadow: 0 0 80px rgba(160, 123, 255, 0.15);
-}
-
-/* Tech-stack balls: shaded to look 3D. */
+/* Tech-stack balls: lit from the top left, in the colour of the skill. */
 .ball {
-  background: radial-gradient(circle at 35% 30%, #2a2340, #120f1c 70%);
-  border: 1px solid rgba(160, 123, 255, 0.3);
-  box-shadow: inset -8px -8px 18px rgba(0, 0, 0, 0.5);
+  background: radial-gradient(
+    circle at 35% 28% in oklab,
+    color-mix(in oklab, var(--accent), white 45%),
+    var(--accent) 58%,
+    color-mix(in oklab, var(--accent), black 14%)
+  );
+  color: var(--bg);
   padding: 6px;
 }
 
-/* Journey timeline dots: hollow until the line reaches them. */
+/* The heat scale as a line: the journey warms up towards now, the progress bar towards the end of the page. */
+.heat-line {
+  background: linear-gradient(to bottom in oklch, var(--heat-1), var(--heat-2), var(--heat-3), var(--heat-4));
+}
+.heat-bar {
+  background: linear-gradient(to right in oklch, var(--heat-1), var(--heat-2), var(--heat-3), var(--heat-4));
+}
+
+/* Journey timeline dots: hollow until the line reaches them, each a step warmer than the last. */
 .journey-step::before {
   content: '';
   position: absolute;
@@ -211,12 +256,24 @@ html[data-motion='off'] .rise {
   width: 1rem;
   height: 1rem;
   border-radius: 9999px;
-  border: 3px solid var(--accent);
+  border: 3px solid var(--step);
   background: var(--bg);
   transition: background-color 0.3s ease;
 }
+.journey-step:nth-child(1) {
+  --step: var(--heat-1);
+}
+.journey-step:nth-child(2) {
+  --step: var(--heat-2);
+}
+.journey-step:nth-child(3) {
+  --step: var(--heat-3);
+}
+.journey-step:nth-child(4) {
+  --step: var(--heat-4);
+}
 .journey-step[data-reached='true']::before {
-  background: var(--accent);
+  background: var(--step);
 }
 
 /* Architecture diagrams (case studies). */
@@ -226,26 +283,24 @@ html[data-motion='off'] .rise {
   font-size: 13px;
 }
 .dia .sm {
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   fill: var(--muted);
 }
 .dia .bx {
-  fill: #0f0c19;
-  stroke: rgba(236, 234, 245, 0.22);
+  fill: var(--raised);
+  stroke: var(--edge);
 }
 .dia .bx.ac {
-  fill: rgba(160, 123, 255, 0.1);
   stroke: var(--accent);
 }
 .dia .zone {
   fill: none;
-  stroke: rgba(236, 234, 245, 0.18);
+  stroke: var(--edge);
   stroke-dasharray: 3 5;
 }
 .dia .ln {
   fill: none;
-  stroke: rgba(160, 123, 255, 0.75);
+  stroke: var(--accent);
   stroke-width: 1.6;
   stroke-dasharray: 5 6;
   animation: flow 1.2s linear infinite;
@@ -294,12 +349,4 @@ html[data-motion='off']::view-transition-new(*) {
 }
 html[data-navigated] .page-in {
   animation: page-in 200ms ease-out;
-}
-
-/* Small monospace labels like "02 / selected_work". */
-.label-mono {
-  font-family: var(--font-mono);
-  color: var(--accent);
-  letter-spacing: 0.06em;
-  font-size: 0.78rem;
 }
