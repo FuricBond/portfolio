@@ -14,7 +14,7 @@ export function Nav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line/0 bg-bg/70 backdrop-blur-md">
+    <header className="sticky top-0 z-50 bg-bg/80 backdrop-blur-md">
       <nav aria-label="Main">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-10">
           <Link href="/" className="text-lg font-bold tracking-tight">
@@ -40,9 +40,9 @@ export function Nav() {
               href="/resume.pdf"
               target="_blank"
               rel="noopener"
-              className="rounded-full border border-accent px-4 py-1.5 text-sm transition-colors hover:bg-accent hover:text-accent-ink"
+              className="rounded-full bg-raised px-4 py-1.5 text-sm font-medium transition-colors hover:bg-edge"
             >
-              Résumé ↓
+              Résumé
             </a>
 
             <button

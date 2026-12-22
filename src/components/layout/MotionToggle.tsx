@@ -11,9 +11,9 @@ export function MotionToggle({ className = '' }: { className?: string }) {
       aria-label="Motion"
       aria-pressed={enabled}
       onClick={() => setEnabled(!enabled)}
-      className={`inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1.5 font-mono text-xs text-muted backdrop-blur transition-colors hover:border-accent hover:text-text ${className}`}
+      className={`inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:border-edge hover:text-text ${className}`}
     >
-      <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${enabled ? 'bg-accent' : 'bg-muted'}`} />
+      <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${enabled ? 'bg-hot' : 'bg-edge'}`} />
       <span aria-hidden>Motion {enabled ? 'on' : 'off'}</span>
     </button>
   );
