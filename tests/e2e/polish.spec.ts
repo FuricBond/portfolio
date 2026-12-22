@@ -20,3 +20,14 @@ for (const route of ['/', '/work/lost-and-found']) {
     expect(await clippedLines(page)).toEqual([]);
   });
 }
+
+test('the Motion button never floats over the page', async ({ page }, info) => {
+  await page.goto('/');
+  if (info.project.name === 'mobile') {
+    await expect(page.getByRole('button', { name: 'Motion' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Menu' }).click();
+  }
+  const toggle = page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Motion' });
+  await expect(toggle).toHaveCount(1);
+  await expect(toggle).toBeVisible();
+});

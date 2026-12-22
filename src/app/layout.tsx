@@ -7,7 +7,6 @@ import { Footer } from '@/components/layout/Footer';
 import { MotionProvider } from '@/components/layout/MotionProvider';
 import { Nav } from '@/components/layout/Nav';
 import { ScrollProgress } from '@/components/layout/ScrollProgress';
-import { MotionToggle } from '@/components/layout/MotionToggle';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { contact } from '@/content/site';
 import { MOTION_INIT_SCRIPT } from '@/lib/motion';
@@ -59,7 +58,6 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <Nav />
           {children}
           <Footer />
-          <MotionToggle className="fixed right-4 bottom-4 z-50" />
         </MotionProvider>
         {/* The analytics script is served by Vercel itself; off Vercel it would only 404. */}
         {process.env.VERCEL ? <Analytics /> : null}

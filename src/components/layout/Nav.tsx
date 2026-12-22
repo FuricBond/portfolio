@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { MotionToggle } from './MotionToggle';
 
 const links = [
   { label: 'Work', href: '/#work' },
@@ -30,6 +31,10 @@ export function Nav() {
                 </li>
               ))}
             </ul>
+
+            <div className="hidden md:block">
+              <MotionToggle />
+            </div>
 
             <a
               href="/resume.pdf"
@@ -66,6 +71,9 @@ export function Nav() {
               </Link>
             </li>
           ))}
+          <li className="pt-2">
+            <MotionToggle />
+          </li>
         </ul>
       </nav>
     </header>
