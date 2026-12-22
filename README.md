@@ -39,7 +39,8 @@ All copy lives in `src/content/`. Components only render it.
 | Project cards and case-study headers (title, numbers, links, role) | `src/content/projects.ts` |
 | Case-study body (problem, how it works, highlights, results) | `src/content/case-studies/<slug>.mdx` |
 | Architecture diagrams | `src/content/architecture/<slug>.ts` |
-| Availability line ("Open to ML & MLOps internships · Summer 2027") | `availability` in `src/content/site.ts` |
+| Availability line ("Open to ML and MLOps internships, summer 2027") | `availability` in `src/content/site.ts` |
+| Colours, including one per project | `src/lib/palette.ts` and the same values in `src/app/globals.css` (a test compares them) |
 | Sample data for the in-page demos | `src/content/demos.ts` (scoring: `src/lib/match-score.ts`, `src/lib/rrf.ts`) |
 
 ### Add screenshots
