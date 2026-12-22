@@ -77,9 +77,18 @@ const projects: Project[] = [
     ],
     heroImage: artwork('Dot artwork of a delivery route between two map pins', 'etaflow', { kind: 'glyph', glyph: 'route' }),
     highlightImages: [
-      placeholder('ETAFlow AWS deployment overview', 'etaflow · aws'),
-      placeholder('GitHub Actions CI/CD run for ETAFlow', 'etaflow · ci/cd'),
-      placeholder('ETAFlow operations dashboard', 'etaflow · dashboard'),
+      artwork('One CloudFormation template creates EC2, ECR, S3 and the OIDC role that run the app', 'etaflow · aws', {
+        kind: 'flow',
+        steps: [['CloudFormation template'], ['EC2', 'ECR', 'S3', 'OIDC role'], ['App + Prometheus + Grafana']],
+      }),
+      artwork('A push runs 111 tests, then deploys through an OIDC role to ECR, S3 and EC2', 'etaflow · ci/cd', {
+        kind: 'flow',
+        steps: [['git push'], ['111 tests pass'], ['OIDC role, no stored keys'], ['ECR + S3', 'EC2 via SSM']],
+      }),
+      artwork('FastAPI metrics flow through Prometheus to Grafana, which tracks latency, errors, predicted ETA and drift', 'etaflow · monitoring', {
+        kind: 'flow',
+        steps: [['FastAPI service'], ['Prometheus'], ['Grafana'], ['latency', 'errors', 'predicted ETA', 'drift']],
+      }),
     ],
   },
   {
