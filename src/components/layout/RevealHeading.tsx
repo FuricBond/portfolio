@@ -28,10 +28,11 @@ export function RevealHeading({ as: Tag = 'h2', id, className, children }: Props
       SplitText.create(el, {
         type: 'lines',
         mask: 'lines',
+        linesClass: 'reveal-line', // its mask gets room for g, y and p in globals.css
         autoSplit: true,
         onSplit: (self) =>
           gsap.from(self.lines, {
-            yPercent: 100,
+            yPercent: 125,
             duration: 0.8,
             ease: 'power3.out',
             stagger: 0.08,

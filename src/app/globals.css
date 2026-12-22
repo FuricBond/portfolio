@@ -169,6 +169,12 @@ html[data-motion='off'] .rise {
   animation: none !important;
 }
 
+/* Heading masks reach below the line box, so letters that hang down (g, y, p) aren't cut off. */
+.reveal-line-mask {
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
+
 /* Violet glow card (patent spotlight). */
 .glow-card {
   background: linear-gradient(160deg, rgba(160, 123, 255, 0.1), transparent 60%), var(--surface);
