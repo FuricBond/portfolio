@@ -20,27 +20,48 @@ function linearRgb([L, C, H]: Oklch): number[] {
   ];
 }
 
-/** Whether an ordinary (sRGB) screen can show this colour. */
-export const inGamut = (c: Oklch) => linearRgb(c).every((v) => v >= -0.0005 && v <= 1.0005);
+const fits = (rgb: number[]) => rgb.every((v) => v >= -0.0005 && v <= 1.0005);
 
-/** To hex. A colour too strong for the screen loses chroma until it fits; its lightness and hue stay. */
-export function toHex(color: Oklch): string {
-  const [L, C, H] = color;
+/** Whether an ordinary (sRGB) screen can show this colour. */
+export const inGamut = (c: Oklch) => fits(linearRgb(c));
+
+/** Linear light for a Display P3 screen: most phones and Macs since about 2016. */
+function linearP3(c: Oklch): number[] {
+  const [r, g, b] = linearRgb(c);
+  return [
+    0.8224619688 * r + 0.1775380312 * g,
+    0.0331941989 * r + 0.9668058011 * g,
+    0.0170826307 * r + 0.0723974407 * g + 0.9105199286 * b,
+  ];
+}
+
+/** A colour too strong for the screen loses chroma until it fits; its lightness and hue stay. */
+function forScreen([L, C, H]: Oklch, light: (c: Oklch) => number[]): number[] {
   let chroma = C;
-  if (!inGamut(color)) {
+  if (!fits(light([L, C, H]))) {
     let low = 0;
     let high = C;
     for (let i = 0; i < 20; i++) {
       chroma = (low + high) / 2;
-      if (inGamut([L, chroma, H])) low = chroma;
+      if (fits(light([L, chroma, H]))) low = chroma;
       else high = chroma;
     }
     chroma = low;
   }
-  return `#${linearRgb([L, chroma, H])
-    .map((v) => Math.round(255 * toGamma(Math.min(1, Math.max(0, v)))).toString(16).padStart(2, '0'))
-    .join('')}`;
+  return light([L, chroma, H]).map((v) => toGamma(Math.min(1, Math.max(0, v))));
 }
+
+/** For ordinary screens. */
+export const toHex = (color: Oklch): string =>
+  `#${forScreen(color, linearRgb)
+    .map((v) => Math.round(255 * v).toString(16).padStart(2, '0'))
+    .join('')}`;
+
+/** For Display P3 screens, which reach stronger colours than hex can name. */
+export const toP3 = (color: Oklch): string =>
+  `color(display-p3 ${forScreen(color, linearP3)
+    .map((v) => Number(v.toFixed(4)))
+    .join(' ')})`;
 
 export function fromHex(hex: string): Oklch {
   const [r, g, b] = [1, 3, 5].map((i) => toLinear(parseInt(hex.slice(i, i + 2), 16) / 255));
@@ -59,18 +80,19 @@ export function fromHex(hex: string): Oklch {
 const between = (a: Oklch, b: Oklch, t: number) => a.map((v, i) => v + (b[i] - v) * t) as Oklch;
 
 /** `n` evenly spaced colours through the stops. Hue runs straight from stop to stop; write 407 for "47, going up". */
-export function ramp(stops: Oklch[], n: number): string[] {
+export function steps(stops: Oklch[], n: number): Oklch[] {
   return Array.from({ length: n }, (_, i) => {
     const x = (i / (n - 1)) * (stops.length - 1);
     const k = Math.min(stops.length - 2, Math.floor(x));
-    return toHex(between(stops[k], stops[k + 1], x - k));
+    return between(stops[k], stops[k + 1], x - k);
   });
 }
 
+/** The same, ready to paint with. */
+export const ramp = (stops: Oklch[], n: number, write: (c: Oklch) => string = toHex): string[] => steps(stops, n).map(write);
+
 /** A colour part of the way from one to another, along the shorter way round the hue circle. */
-export function mix(from: string, to: string, t: number): string {
-  const a = fromHex(from);
-  const b = fromHex(to);
-  const turn = ((b[2] - a[2] + 540) % 360) - 180;
-  return toHex(between(a, [b[0], b[1], a[2] + turn], t));
+export function mix(from: Oklch, to: Oklch, t: number): Oklch {
+  const turn = ((to[2] - from[2] + 540) % 360) - 180;
+  return between(from, [to[0], to[1], from[2] + turn], t);
 }

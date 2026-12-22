@@ -4,17 +4,18 @@ import { useEffect, useRef } from 'react';
 import { useMotion } from '@/components/layout/MotionProvider';
 import { areas } from '@/content/site';
 import type { Area } from '@/content/types';
-import { fromHex, mix, ramp } from '@/lib/oklch';
-import { PROJECT_COLORS } from '@/lib/palette';
+import { openCanvas } from '@/lib/canvas';
+import { mix, steps, toHex, toP3, type Oklch } from '@/lib/oklch';
+import { projectOklch } from '@/lib/palette';
 import { WAVES, approach, waveZ, type WaveParams } from '@/lib/wave';
 
 const COLS = 30;
 const ROWS = 22;
 
 /** The skill's colour from trough to crest: deep, then its full colour, then pale. */
-function shadesFor(tab: Area): string[] {
-  const accent = fromHex(PROJECT_COLORS[areas[tab].project]);
-  return ramp([[0.42, 0.13, accent[2]], accent, [0.9, 0.08, accent[2]]], 9);
+function shadesFor(tab: Area, rich: boolean): Oklch[] {
+  const accent = projectOklch(areas[tab].project, rich);
+  return steps([[0.42, 0.13, accent[2]], accent, [0.9, 0.08, accent[2]]], 9);
 }
 
 function draw(ctx: CanvasRenderingContext2D, w: number, h: number, f: WaveParams, s: number, shades: string[]) {
@@ -36,26 +37,30 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, f: WaveParams
 /** A field of dots whose wave eases into a new shape and colour when the tab changes. */
 export function DotWave({ tab }: { tab: Area }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const target = useRef({ wave: WAVES[tab], shades: shadesFor(tab) });
+  const target = useRef(tab);
   const { enabled } = useMotion();
 
   useEffect(() => {
-    target.current = { wave: WAVES[tab], shades: shadesFor(tab) };
+    target.current = tab;
   }, [tab]);
 
   useEffect(() => {
     const canvas = ref.current;
-    const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
+    const opened = canvas && openCanvas(canvas);
+    if (!canvas || !opened) return;
+    const { ctx, rich } = opened;
+    const write = rich ? toP3 : toHex;
     let w = 0;
     let h = 0;
     let frame = 0;
     let visible = false;
-    let live: WaveParams = [...target.current.wave];
-    let shades = target.current.shades;
+    let current = target.current;
+    let live: WaveParams = [...WAVES[current]];
+    let shades = shadesFor(current, rich);
     let from = shades;
     let to = shades;
     let blend = 1;
+    let paint = shades.map(write);
 
     const size = () => {
       const r = canvas.getBoundingClientRect();
@@ -70,17 +75,19 @@ export function DotWave({ tab }: { tab: Area }) {
     const loop = (t: number) => {
       frame = 0;
       if (!visible || document.hidden) return;
-      live = approach(live, target.current.wave) as WaveParams;
-      if (to !== target.current.shades) {
+      live = approach(live, WAVES[target.current]) as WaveParams;
+      if (current !== target.current) {
+        current = target.current;
         from = shades;
-        to = target.current.shades;
+        to = shadesFor(current, rich);
         blend = 0;
       }
       if (blend < 1) {
         blend = Math.min(1, blend + 0.04);
         shades = blend === 1 ? to : from.map((c, i) => mix(c, to[i], blend));
+        paint = shades.map(write);
       }
-      draw(ctx, w, h, live, t / 1000, shades);
+      draw(ctx, w, h, live, t / 1000, paint);
       frame = requestAnimationFrame(loop);
     };
     const start = () => {
@@ -88,11 +95,11 @@ export function DotWave({ tab }: { tab: Area }) {
     };
 
     size();
-    draw(ctx, w, h, live, 0, shades);
+    draw(ctx, w, h, live, 0, paint);
     const ro = new ResizeObserver(() => {
       size();
       const still = target.current;
-      draw(ctx, w, h, enabled ? live : still.wave, 0, enabled ? shades : still.shades);
+      draw(ctx, w, h, enabled ? live : WAVES[still], 0, enabled ? paint : shadesFor(still, rich).map(write));
     });
     ro.observe(canvas);
     const io = new IntersectionObserver(([e]) => {
@@ -114,10 +121,10 @@ export function DotWave({ tab }: { tab: Area }) {
   useEffect(() => {
     if (enabled) return;
     const canvas = ref.current;
-    const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
+    const opened = canvas && openCanvas(canvas);
+    if (!canvas || !opened) return;
     const r = canvas.getBoundingClientRect();
-    draw(ctx, r.width, r.height, WAVES[tab], 0, shadesFor(tab));
+    draw(opened.ctx, r.width, r.height, WAVES[tab], 0, shadesFor(tab, opened.rich).map(opened.rich ? toP3 : toHex));
   }, [tab, enabled]);
 
   return <canvas ref={ref} aria-hidden="true" className="block aspect-[1.3] w-full" />;

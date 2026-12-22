@@ -1,9 +1,9 @@
 import type { Slug } from '@/content/types';
-import { ramp, toHex, type Oklch } from './oklch';
+import { ramp, toHex, toP3, type Oklch } from './oklch';
 
 /**
  * The site's colours, for code that can't read CSS variables (canvas, link previews, charts).
- * globals.css holds the same values; tests/unit/palette.test.ts keeps the two equal.
+ * globals.css holds the same values; tests/unit/palette.test.ts keeps the two equal. RICH is for newer screens.
  *
  * The page is neutral charcoal. Colour comes from two places:
  *  - the heat scale, like a Grad-CAM heatmap: cold indigo to hot amber. Amber is where to look or click.
@@ -21,6 +21,9 @@ export const HEAT_STOPS = HEAT_LCH.map(toHex);
 /** Fine steps, so the portrait shades smoothly instead of in rings. */
 export const HEAT = ramp(HEAT_LCH, 49);
 
+/** Phones and Macs with a Display P3 screen can go further: up to a third more chroma, but never so much that pink takes over. */
+const richer = ([L, C, H]: Oklch): Oklch => [L, Math.min(C * 1.35, 0.25), H];
+
 export const COLORS = {
   bg: '#141414',
   surface: '#191919',
@@ -30,7 +33,7 @@ export const COLORS = {
   text: '#f2f2f2',
   muted: '#9e9e9e',
   hot: HEAT_STOPS[3],
-  ok: toHex([0.695, 0.165, 160]),
+  ok: toHex([0.695, 0.165, 160]), // the green of Smart Agriculture
 };
 
 /**
@@ -62,6 +65,16 @@ export type ProjectShades = Record<'accent' | keyof typeof SHADES, string>;
 const mapSlugs = <T>(make: (slug: Slug) => T) => Object.fromEntries((Object.keys(ACCENTS) as Slug[]).map((slug) => [slug, make(slug)])) as Record<Slug, T>;
 
 export const PROJECT_COLORS = mapSlugs((slug) => toHex(ACCENTS[slug]));
+
+/** The same colours for Display P3 screens. Equally light, so contrast stays as it was. */
+export const RICH = {
+  heat: ramp(HEAT_LCH.map(richer), HEAT.length, toP3),
+  stops: HEAT_LCH.map(richer).map(toP3),
+  projects: mapSlugs((slug) => toP3(richer(ACCENTS[slug]))),
+};
+
+/** A project's colour as numbers, to build shades from. */
+export const projectOklch = (slug: Slug, rich: boolean): Oklch => (rich ? richer(ACCENTS[slug]) : ACCENTS[slug]);
 
 export const PROJECT_SHADES = mapSlugs((slug) => {
   const hue = ACCENTS[slug][2];

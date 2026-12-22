@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { fromHex, inGamut, mix, ramp, toHex } from '@/lib/oklch';
+import { fromHex, inGamut, mix, ramp, toHex, toP3 } from '@/lib/oklch';
 
 test('converts the known sRGB primaries', () => {
   // Reference values from the CSS Color 4 specification.
@@ -32,7 +32,33 @@ test('a ramp keeps its end colours and passes through its stops', () => {
 });
 
 test('mix goes from one colour to the other without a grey middle', () => {
-  expect(mix('#ff0000', '#0000ff', 0)).toBe('#ff0000');
-  expect(mix('#ff0000', '#0000ff', 1)).toBe('#0000ff');
-  expect(fromHex(mix('#ff0000', '#0000ff', 0.5))[1]).toBeGreaterThan(0.1);
+  const [red, blue] = [fromHex('#ff0000'), fromHex('#0000ff')];
+  expect(toHex(mix(red, blue, 0))).toBe('#ff0000');
+  expect(toHex(mix(red, blue, 1))).toBe('#0000ff');
+  expect(mix(red, blue, 0.5)[1]).toBeGreaterThan(0.1);
+});
+
+const channels = (css: string) => css.match(/^color\(display-p3 ([\d.]+) ([\d.]+) ([\d.]+)\)$/)!.slice(1).map(Number);
+
+test('Display P3 output matches known values', () => {
+  // sRGB red as a P3 colour, from the CSS Color 4 specification.
+  const [r, g, b] = channels(toP3(fromHex('#ff0000')));
+  expect(r).toBeCloseTo(0.9175, 3);
+  expect(g).toBeCloseTo(0.2003, 3);
+  expect(b).toBeCloseTo(0.1386, 3);
+  for (const c of channels(toP3([1, 0, 0]))) expect(c).toBeCloseTo(1, 3);
+});
+
+test('Display P3 keeps colours an ordinary screen has to weaken, and still fits its own limits', () => {
+  const strong = toP3([0.7, 0.21, 160]);
+  expect(inGamut([0.7, 0.21, 160])).toBe(false);
+  expect(strong).not.toBe(toP3(fromHex(toHex([0.7, 0.21, 160]))));
+  for (const c of channels(toP3([0.7, 0.4, 160]))) {
+    expect(c).toBeGreaterThanOrEqual(0);
+    expect(c).toBeLessThanOrEqual(1);
+  }
+});
+
+test('a ramp can be written for either kind of screen', () => {
+  expect(ramp([[0.5, 0.1, 300], [0.7, 0.1, 420]], 3, toP3).every((c) => c.startsWith('color(display-p3 '))).toBe(true);
 });
