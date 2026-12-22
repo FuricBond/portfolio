@@ -28,7 +28,7 @@ export function FusionDemo() {
   useFlip(listRef, fused.map((f) => f.id).join());
 
   const hover = (id: string) => ({ onPointerEnter: () => setHot(id), onPointerLeave: () => setHot(null) });
-  const lit = (id: string) => (hot === id ? 'border-accent bg-accent/15' : 'border-line bg-bg/40');
+  const lit = (id: string) => (hot === id ? 'border-accent bg-raised' : 'border-line bg-bg');
 
   const top = fused[0];
   const foundByBoth = top?.ranks.keyword && top.ranks.meaning;
@@ -48,7 +48,7 @@ export function FusionDemo() {
           {fusionQueries.map((q) => (
             <label
               key={q.id}
-              className="cursor-pointer rounded-full border border-line px-4 py-2 text-sm transition-colors hover:border-accent has-checked:border-accent has-checked:bg-accent has-checked:font-medium has-checked:text-accent-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent"
+              className="cursor-pointer rounded-full bg-raised px-4 py-2 text-sm font-medium transition-colors hover:bg-edge has-checked:bg-accent has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-text"
             >
               <input
                 type="radio"
@@ -82,12 +82,12 @@ export function FusionDemo() {
                 <span
                   aria-hidden
                   className={`relative h-5 w-9 shrink-0 rounded-full border transition-colors ${
-                    on[c.key] ? 'border-accent bg-accent' : 'border-line bg-bg group-hover:border-accent'
+                    on[c.key] ? 'border-accent bg-accent' : 'border-edge bg-bg group-hover:border-accent'
                   }`}
                 >
                   <span
                     className={`absolute top-0.5 left-0.5 h-3.5 w-3.5 rounded-full transition-transform ${
-                      on[c.key] ? 'translate-x-4 bg-accent-ink' : 'bg-text'
+                      on[c.key] ? 'translate-x-4 bg-bg' : 'bg-text'
                     }`}
                   />
                 </span>
@@ -127,7 +127,7 @@ export function FusionDemo() {
                 <span className="flex gap-2.5 text-sm leading-snug">
                   <span className="font-mono text-xs leading-5 text-muted">{i + 1}</span>
                   <span className="flex-1">{papers[f.id]}</span>
-                  <span className="font-mono text-xs leading-5 text-accent">{f.score.toFixed(4)}</span>
+                  <span className="font-mono text-xs leading-5 text-tint">{f.score.toFixed(4)}</span>
                 </span>
                 <span className="mt-1 flex flex-wrap gap-x-3 pl-5 font-mono text-[11px] text-muted">
                   {CHANNELS.map((c) => f.ranks[c.key] && <span key={c.key}>{`${c.key} #${f.ranks[c.key]}`}</span>)}

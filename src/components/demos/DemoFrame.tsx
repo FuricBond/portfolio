@@ -6,10 +6,9 @@ export function DemoFrame({ title, intro, source, children }: Props) {
     <section
       id="try-it"
       aria-labelledby="try-it-title"
-      className="my-12 scroll-mt-24 rounded-2xl border border-accent/45 bg-surface p-5 md:p-8"
+      className="my-12 scroll-mt-24 rounded-2xl bg-surface p-5 md:p-8"
     >
-      <p className="label-mono">try_it</p>
-      <h3 id="try-it-title" className="mt-2 text-2xl font-bold tracking-[-0.02em] md:text-3xl">
+      <h3 id="try-it-title" className="text-2xl font-bold tracking-[-0.02em] md:text-3xl">
         {title}
       </h3>
       <p className="mt-2 max-w-2xl leading-relaxed text-muted">{intro}</p>
