@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { diagrams } from '@/content/architecture';
 import type { Slug } from '@/content/types';
 import { edgePath } from '@/lib/diagram';
@@ -11,6 +11,8 @@ import { edgePath } from '@/lib/diagram';
  */
 export function ArchitectureDiagram({ slug }: { slug: Slug }) {
   const ref = useRef<SVGSVGElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
   const d = diagrams[slug];
 
   useEffect(() => {
@@ -28,12 +30,25 @@ export function ArchitectureDiagram({ slug }: { slug: Slug }) {
     return () => io.disconnect();
   }, []);
 
+  // Where the diagram is wider than its box (phones), keyboard users need to focus the box to scroll it.
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const ro = new ResizeObserver(() => setScrolls(box.scrollWidth > box.clientWidth + 1));
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, []);
+
   if (!d) return null;
   const byId = new Map(d.nodes.map((n) => [n.id, n]));
   const [w, h] = d.viewBox;
 
   return (
-    <div className="-mx-5 my-10 overflow-x-auto px-5 md:mx-0 md:px-0">
+    <div
+      ref={boxRef}
+      {...(scrolls && { tabIndex: 0, role: 'group', 'aria-label': 'Architecture diagram, scrolls sideways' })}
+      className="-mx-5 my-10 overflow-x-auto px-5 md:mx-0 md:px-0"
+    >
       <svg
         ref={ref}
         role="img"
