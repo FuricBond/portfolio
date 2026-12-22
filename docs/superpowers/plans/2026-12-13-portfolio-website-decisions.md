@@ -108,3 +108,42 @@ screenshots, two in-page demos, and "ML & MLOps, summer 2027" as the availabilit
 - The one real cost on slow phones was the portrait's fly-in: smoothing the edges of about 3,000 round dots in every frame. On
   phones the dots now fly as squares and turn round when they land. At a 12× slowdown the home page went from 87 to 99.
   A smaller canvas was tried in a test page and made almost no difference.
+
+## New look (2026-12-22)
+
+Two requests on the same day. First, the frontend-design skill plus the colour grading of https://expokit.in/, which
+gave a neutral charcoal page (only the colours come from there: no code, assets or copy). Vidal then asked for more colour
+with the color-expert skill. Together they replace the violet palette in the spec (§6).
+
+### Colour
+
+- The page itself stays neutral charcoal (`#141414`). Colour has three jobs:
+  1. **Heat scale**, cold indigo to pink to orange to amber, like the Grad-CAM heatmaps in Smart Agriculture. Used where
+     something runs from start to end or from less to more attention: portrait, journey timeline, progress bar, link preview.
+  2. **Amber** marks where to act: main buttons and the contact blocks.
+  3. **One shade family per project**: accent, panel, raised, line, edge, muted and tint, set by `data-project`. A skill
+     wears the colour of the project that proves it: ML green, MLOps orange, full-stack indigo. Languages stay white.
+- All shades are worked out in OKLCH (`src/lib/oklch.ts`, `src/lib/palette.ts`), so the four projects have the same
+  lightness and equal weight. `src/app/globals.css` repeats the values and a test compares them.
+- ETAFlow's dark shades lean towards red (hue 39), because dark orange looks brown.
+- The coldest heat colour was lightened to `#737afc` so the 2024 date on the timeline passes 4.5:1.
+- Colour-blindness check on the four accents: worst neighbouring pair ΔE 10.5, or 22.9 with normal sight. `MatchDemo` uses
+  the same four for its signals and names each one next to its colour, so nothing depends on colour alone.
+- On phones the portrait fades out before the bottom of the picture, so it ends in purple there instead of indigo.
+
+### Layout and text
+
+- The numbers section keeps its first look at Vidal's request: violet numbers (`#a07bff`) over grey labels on near-black
+  (`#07060b`), in a ruled grid. Its colours are the `data-tone='violet'` block in `globals.css`. It matches the version that
+  was live before this round pixel for pixel. Don't restyle it with the rest of the site.
+- Removed as template habits: the code-style label above every section, glows, the single coloured word in a headline,
+  arrows on every link, dot-separated strings, and fade-ups on every block. What I do,
+  tools, experiments and journey had only that tiny label as their heading; they now have real ones.
+- Kept: Space Grotesk and JetBrains Mono (chosen by Vidal on 2026-12-13), the page order, the pinned work section, both demos.
+- With motion off, the project cards are a two-column grid on desktop instead of one narrow centred column.
+
+### Checks
+
+- Lighthouse: 100 in all four categories on the home page and the ResearchConnect case study.
+- Home page on a slowed-down phone: 100 at 4× and at 12×, blocked time 87 ms at 12×.
+- Chromium only. Safari and Firefox have not been checked.
