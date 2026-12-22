@@ -114,9 +114,18 @@ const projects: Project[] = [
     ],
     heroImage: artwork('Dot artwork of a leaf with one highlighted spot, like a Grad-CAM heatmap', 'smart-agriculture', { kind: 'glyph', glyph: 'leaf' }),
     highlightImages: [
-      placeholder('Leaf disease result with a Grad-CAM heatmap', 'smart-agriculture · diagnose'),
-      placeholder('Top-3 crop recommendations from soil and climate inputs', 'smart-agriculture · recommend'),
-      placeholder('Gemini-powered farming assistant chat', 'smart-agriculture · assistant'),
+      artwork('A leaf photo goes through EfficientNet-B0 and comes back as a disease, a heatmap and a confidence', 'smart-agriculture · diagnose', {
+        kind: 'flow',
+        steps: [['Leaf photo'], ['EfficientNet-B0'], ['Disease', 'Grad-CAM heatmap', 'Confidence']],
+      }),
+      artwork('Soil and climate values go to three models, which vote on the top 3 crops', 'smart-agriculture · recommend', {
+        kind: 'flow',
+        steps: [['Soil', 'Climate'], ['Random Forest', 'XGBoost', 'LightGBM'], ['Soft vote'], ['Top 3 crops']],
+      }),
+      artwork('Gemini turns model predictions into fertiliser, prevention and irrigation advice', 'smart-agriculture · assistant', {
+        kind: 'flow',
+        steps: [['Model predictions'], ['Gemini'], ['Fertiliser', 'Prevention', 'Irrigation']],
+      }),
     ],
   },
   {
