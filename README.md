@@ -40,6 +40,7 @@ All copy lives in `src/content/`. Components only render it.
 | Case-study body (problem, how it works, highlights, results) | `src/content/case-studies/<slug>.mdx` |
 | Architecture diagrams | `src/content/architecture/<slug>.ts` |
 | Availability line ("Open to ML & MLOps internships · Summer 2027") | `availability` in `src/content/site.ts` |
+| Sample data for the in-page demos | `src/content/demos.ts` (scoring: `src/lib/match-score.ts`, `src/lib/rrf.ts`) |
 
 ### Add screenshots
 
