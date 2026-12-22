@@ -1,5 +1,5 @@
 import { Analytics } from '@vercel/analytics/next';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import 'lenis/dist/lenis.css';
 import './globals.css';
@@ -11,6 +11,7 @@ import { ScrollProgress } from '@/components/layout/ScrollProgress';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { contact } from '@/content/site';
 import { MOTION_INIT_SCRIPT } from '@/lib/motion';
+import { COLORS } from '@/lib/palette';
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from '@/lib/site';
 
 const spaceGrotesk = Space_Grotesk({
@@ -33,6 +34,9 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', siteName: 'Vidal Deo', locale: 'en', title: HOME_TITLE, description: HOME_DESCRIPTION },
   twitter: { card: 'summary_large_image' },
 };
+
+/** Phones paint their browser bar in this colour. Case studies use their own. */
+export const viewport: Viewport = { themeColor: COLORS.bg };
 
 const personJsonLd = {
   '@context': 'https://schema.org',

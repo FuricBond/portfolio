@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { CaseContact } from '@/components/case-study/CaseContact';
 import { CaseHeader } from '@/components/case-study/CaseHeader';
@@ -7,6 +7,7 @@ import { Highlight } from '@/components/case-study/Highlight';
 import { NextProject } from '@/components/case-study/NextProject';
 import { SectionIndex } from '@/components/case-study/SectionIndex';
 import { getNextProject, getProject, getProjects } from '@/content/projects';
+import { PROJECT_SHADES } from '@/lib/palette';
 
 export const dynamicParams = false;
 
@@ -25,6 +26,12 @@ export async function generateMetadata({ params }: PageProps<'/work/[slug]'>): P
     alternates: { canonical: `/work/${p.slug}` },
     openGraph: { type: 'article', title, description: p.pitch },
   };
+}
+
+/** The phone's browser bar joins the panel at the top of the page. */
+export async function generateViewport({ params }: PageProps<'/work/[slug]'>): Promise<Viewport> {
+  const p = getProject((await params).slug);
+  return p ? { themeColor: PROJECT_SHADES[p.slug].surface } : {};
 }
 
 export default async function CaseStudyPage({ params }: PageProps<'/work/[slug]'>) {
