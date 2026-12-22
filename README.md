@@ -45,8 +45,9 @@ All copy lives in `src/content/`. Components only render it.
 
 1. Save desktop screenshots (about 1440px wide) in `assets/<slug>/`, e.g. `assets/etaflow/grafana.png`.
 2. Convert them: `node scripts/screenshots.mjs import <slug>` → `public/work/<slug>/*.webp`.
-3. Point the image's `src` in `src/content/projects.ts` at `/work/<slug>/<name>.webp`. Images with `src: null` show
-   the striped "screenshot coming soon" placeholder.
+3. In `src/content/projects.ts`, replace that image's `artwork(...)` with
+   `{ src: '/work/<slug>/<name>.webp', alt: 'What the screenshot shows', urlBar: '…' }`. Until then the image shows
+   its artwork: a dot picture, a flow, bars or a figure.
 
 ### Add a project
 
