@@ -145,5 +145,22 @@ with the color-expert skill. Together they replace the violet palette in the spe
 ### Checks
 
 - Lighthouse: 100 in all four categories on the home page and the ResearchConnect case study.
-- Home page on a slowed-down phone: 100 at 4× and at 12×, blocked time 87 ms at 12×.
+- Home page on a slowed-down phone: 100 at 4× and at 12×, blocked time 87 ms at 12× (61 to 84 ms after the additions below).
 - Chromium only. Safari and Firefox have not been checked.
+
+### Added after the first look
+
+- **The heat follows the visitor.** It rests on the face, glides to the cursor or a tap, and goes back when they leave
+  (after 1.8 s for a tap). `attention()` in `src/lib/dots.ts` takes the spot to look at. The drawing loop still stops by
+  itself, and with motion off the picture stands still.
+- **The skill key is a filter.** Choosing a skill drains the colour from the other tools and makes the chosen balls hop. ML
+  green and MLOps orange look nearly the same with red-green colour blindness, so colour can't be the only clue.
+- **Richer colours on Display P3 screens.** Same lightness and hue, up to 1.35× the chroma, capped at 0.25 so pink doesn't take
+  over. Text contrast stays the same because lightness does. `RICH` in `palette.ts`, repeated in the `color-gamut: p3` block of
+  `globals.css` and compared by a test. The canvases pick theirs through `src/lib/canvas.ts`. The dark panel shades and the
+  numbers section stay as they are.
+- **Phone browser bar** (`theme-color`): charcoal on the home page, the project's panel shade on each case study.
+- **Amber blocks:** quiet buttons and the email box have a dark outline (`--outline`), because their fill alone was 1.3:1.
+- **Windows high contrast mode:** buttons and tools get borders, choices use the system highlight colour, colour marks keep their
+  colour. A highlighted button needs `forced-color-adjust: none`, or the browser puts a plain box behind its text and hides it.
+- Checked by simulating these screens and settings in Chromium, not on real P3 or high contrast devices.
