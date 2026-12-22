@@ -2,9 +2,6 @@ import type { Art, Project, ProjectImage, Slug } from './types';
 
 /** Sources: résumé, each project's README, and Vidal's answers (spec §9, §17). */
 
-/** The striped placeholder, for projects that have no artwork yet. */
-const placeholder = (alt: string, urlBar: string): ProjectImage => ({ src: null, alt, urlBar });
-
 /** Artwork until a real screenshot is imported; then swap it for `{ src, alt, urlBar }` (see README). */
 const artwork = (alt: string, urlBar: string, art: Art): ProjectImage => ({ src: null, alt, urlBar, art });
 
@@ -151,9 +148,24 @@ const projects: Project[] = [
     ],
     heroImage: artwork('Dot artwork of the same backpack in two photos, joined by matching points', 'lost-and-found', { kind: 'glyph', glyph: 'match' }),
     highlightImages: [
-      placeholder('Reporting a lost item with photos', 'lost-and-found · report'),
-      placeholder('Ranked matches with the score breakdown', 'lost-and-found · matches'),
-      placeholder('Mutual confirmation before contact details are shared', 'lost-and-found · confirm'),
+      artwork('Score weights: CLIP 40%, perceptual hash 25%, ORB keypoints 20%, location 15%', 'lost-and-found · score', {
+        kind: 'bars',
+        rows: [
+          { label: 'CLIP similarity', percent: 40 },
+          { label: 'Perceptual hash', percent: 25 },
+          { label: 'ORB keypoints', percent: 20 },
+          { label: 'Location', percent: 15 },
+        ],
+      }),
+      artwork('Contact details are shared only after both people confirm the match', 'lost-and-found · confirm', {
+        kind: 'flow',
+        steps: [['You confirm', 'They confirm'], ['Contact details shared']],
+      }),
+      artwork('Indian Patent Application No. 202621012931, published March 2026 and awaiting examination', 'lost-and-found · patent', {
+        kind: 'figure',
+        value: '202621012931',
+        label: 'Indian patent application · published Mar 2026 · awaiting examination',
+      }),
     ],
   },
 ];
