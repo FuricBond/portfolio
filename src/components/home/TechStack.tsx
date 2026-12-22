@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useMotion } from '@/components/layout/MotionProvider';
-import { sections, techStack } from '@/content/site';
+import { SectionTitle } from '@/components/layout/SectionTitle';
+import { areas, sectionTitles, techStack } from '@/content/site';
 
 const BOX_HEIGHT = 416; // px, the physics box (desktop)
 const WALL = 10_000; // walls far longer than any box, so nothing can slip past an end
@@ -150,9 +151,17 @@ export function TechStack() {
       data-physics={physics ? 'on' : undefined}
       className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-20"
     >
-      <h2 id="tech-stack-title" className="label-mono">
-        {sections.techStack.label}
-      </h2>
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
+        <SectionTitle id="tech-stack-title">{sectionTitles.techStack}</SectionTitle>
+        <p data-testid="tool-colours" className="flex flex-wrap gap-x-5 gap-y-2 text-sm md:pb-1.5">
+          {[...Object.values(areas), { label: 'Languages', project: undefined }].map((a) => (
+            <span key={a.label} data-project={a.project} className="flex items-center gap-2">
+              <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-accent" />
+              {a.label}
+            </span>
+          ))}
+        </p>
+      </div>
       <div
         ref={boxRef}
         data-physics-box
@@ -164,18 +173,19 @@ export function TechStack() {
             const r = radiusFor(i);
             return (
               <li
-                key={tool}
+                key={tool.name}
+                data-project={tool.area ? areas[tool.area].project : undefined}
                 ref={(el) => {
                   itemRefs.current[i] = el;
                 }}
                 className={
                   physics
-                    ? 'ball absolute top-0 left-0 grid place-items-center rounded-full text-center font-mono text-[11px] leading-tight will-change-transform select-none'
-                    : 'rounded-full border border-line px-3.5 py-1.5 font-mono text-xs'
+                    ? 'ball absolute top-0 left-0 grid place-items-center rounded-full text-center text-xs leading-tight font-bold will-change-transform select-none'
+                    : 'rounded-full bg-raised px-3.5 py-1.5 text-sm text-tint'
                 }
                 style={physics ? { width: r * 2, height: r * 2 } : undefined}
               >
-                {tool}
+                {tool.name}
               </li>
             );
           })}
