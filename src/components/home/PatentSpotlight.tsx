@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { RevealHeading } from '@/components/layout/RevealHeading';
 import { patent, sections } from '@/content/site';
 
@@ -17,6 +18,12 @@ export function PatentSpotlight() {
           </span>
           <p className="mt-6 text-2xl leading-snug font-medium md:text-3xl">{patent.title}</p>
           <p className="mt-6 font-mono text-sm leading-relaxed text-muted">{patent.details}</p>
+          <Link
+            href="/work/lost-and-found#try-it"
+            className="mt-6 inline-block border-b border-accent pb-0.5 hover:text-accent"
+          >
+            Try how the matching works →
+          </Link>
         </div>
       </div>
     </section>

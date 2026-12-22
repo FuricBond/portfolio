@@ -43,3 +43,8 @@ test.describe('Lost & Found match demo', () => {
     await expect(distance).toHaveValue('3');
   });
 });
+
+test('the home page patent section links straight to the match demo', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#patent').getByRole('link', { name: /try/i })).toHaveAttribute('href', '/work/lost-and-found#try-it');
+});
