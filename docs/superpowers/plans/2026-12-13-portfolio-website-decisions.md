@@ -102,3 +102,9 @@ screenshots, two in-page demos, and "ML & MLOps, summer 2027" as the availabilit
   0.9 s. It now fades only when moving inside the site (`NavigationMark` sets `html[data-navigated]`). Lighthouse on
   ResearchConnect AI (phone, median of 3): 87 before the fix, 94 after. The 95 measured on the old version came from the
   760px-wide layout, where the largest element was the screenshot, so don't compare against it.
+- Home page speed: a run scored 79 and later the same build scored 100, because Lighthouse slows the computer by a fixed 4× and
+  the laptop itself was running at a different speed. Compare only runs with a similar `benchmarkIndex` (`npm run lighthouse`
+  prints it), or raise `cpuSlowdownMultiplier` to imitate cheaper phones.
+- The one real cost on slow phones was the portrait's fly-in: smoothing the edges of about 3,000 round dots in every frame. On
+  phones the dots now fly as squares and turn round when they land. At a 12× slowdown the home page went from 87 to 99.
+  A smaller canvas was tried in a test page and made almost no difference.
