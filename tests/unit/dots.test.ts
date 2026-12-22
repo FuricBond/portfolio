@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { sampleDots, scatter, stepDots, type Dot } from '@/lib/dots';
+import { sampleDots, scatter, stepDots, type Dot, fadeAbove } from '@/lib/dots';
 
 const opts = (over: Partial<Parameters<typeof sampleDots>[2]> = {}) => ({
   step: 4,
@@ -61,4 +61,12 @@ test('scatter moves dots off home but keeps their home', () => {
   scatter([d], 400, 300, () => [0.9, 0.1][n++ % 2]);
   expect([d.hx, d.hy]).toEqual([5, 5]);
   expect([d.x, d.y]).not.toEqual([5, 5]);
+});
+
+test('fadeAbove hides dots that would sit behind text below the line, and leaves the rest alone', () => {
+  const at = (hy: number) => ({ hx: 0, hy, x: 0, y: hy, vx: 0, vy: 0, r: 1, a: 0.8, accent: false });
+  const out = fadeAbove([at(10), at(75), at(100), at(140)], 100, 50);
+  expect(out.map((d) => d.hy)).toEqual([10, 75]);
+  expect(out[0].a).toBeCloseTo(0.8);
+  expect(out[1].a).toBeCloseTo(0.4);
 });

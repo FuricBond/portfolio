@@ -82,3 +82,10 @@ export function scatter(dots: Dot[], w: number, h: number, rng: () => number): v
     d.vy = 0;
   }
 }
+
+/** Fade dots out as they near `limit` (over `range` px) and drop those past it, so text below stays clean. */
+export function fadeAbove(dots: Dot[], limit: number, range: number): Dot[] {
+  return dots
+    .map((d) => ({ ...d, a: d.a * Math.min(1, Math.max(0, (limit - d.hy) / range)) }))
+    .filter((d) => d.a > 0);
+}
