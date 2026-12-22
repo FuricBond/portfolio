@@ -20,7 +20,7 @@ export function ProjectCard({ project }: { project: Project }) {
       </BrowserFrame>
       <div className="flex flex-1 flex-col p-5">
         <h3 className="text-2xl font-bold tracking-[-0.02em]">{p.title}</h3>
-        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{p.cardDescription}</p>
+        <p className="mt-2 line-clamp-3 text-sm md:line-clamp-2 leading-relaxed text-muted">{p.cardDescription}</p>
         <ul className="mt-4 flex flex-wrap gap-2 font-mono text-[11px]" aria-label="Highlights and stack">
           <li className="rounded-full border border-accent px-2.5 py-1 text-accent">{p.metricChip}</li>
           {p.stackChips.map((c) => (
