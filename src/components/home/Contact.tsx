@@ -1,6 +1,6 @@
 import { MagneticButton } from '@/components/layout/MagneticButton';
 import { RevealHeading } from '@/components/layout/RevealHeading';
-import { contact, sections } from '@/content/site';
+import { availability, contact, sections } from '@/content/site';
 import { CopyEmail } from './CopyEmail';
 
 export function Contact() {
@@ -10,7 +10,11 @@ export function Contact() {
       <RevealHeading id="contact-title" className="mt-4 text-[clamp(3rem,9vw,8rem)] leading-[0.95] font-bold tracking-[-0.03em]">
         {sections.contact.title} <span className="text-accent">{sections.contact.accent}</span>
       </RevealHeading>
-      <div className="mt-10">
+      <p className="mt-8 flex items-center gap-2.5 font-mono text-xs md:text-sm">
+        <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-ok shadow-[0_0_10px_var(--ok)]" />
+        {availability}
+      </p>
+      <div className="mt-8">
         <CopyEmail email={contact.email} />
       </div>
       <div className="mt-10 flex flex-wrap gap-3">

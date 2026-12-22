@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
+const AVAILABILITY = 'Open to ML & MLOps internships · Summer 2027';
+
 /** Lines whose mask is too short to show letters that hang below the baseline (g, y, p). */
 const clippedLines = (page: Page) =>
   page.locator('main :is(h1, h2)').evaluateAll((hs) =>
@@ -30,6 +32,13 @@ test('the Motion button never floats over the page', async ({ page }, info) => {
   const toggle = page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Motion' });
   await expect(toggle).toHaveCount(1);
   await expect(toggle).toBeVisible();
+});
+
+test('recruiters see the role and the dates in the hero and the contact section', async ({ page }) => {
+  await page.goto('/');
+  const badge = page.locator('#hero').getByText(AVAILABILITY);
+  await expect(badge).toBeInViewport();
+  await expect(page.locator('#contact').getByText(AVAILABILITY)).toHaveCount(1);
 });
 
 test('on phones no portrait dots sit behind the hero text', async ({ page }, info) => {
