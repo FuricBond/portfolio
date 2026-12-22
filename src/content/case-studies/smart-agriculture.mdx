@@ -1,11 +1,11 @@
-<Section n="01" id="problem" title="Farm advice arrives too late.">
+<Section id="problem" title="Farm advice arrives too late.">
   <PainFix pain="Farmers lack timely, affordable access to agronomic expertise." fix="An on-demand AI advisor in the browser." />
   <PainFix pain="Crop diseases are often diagnosed too late." fix="Upload a leaf photo and get the disease, plus a heatmap of what the model saw." />
   <PainFix pain="The wrong crop for the soil means lost yield." fix="Soil and climate inputs go in; the top 3 crops come out." />
   <PainFix pain="Harvest size is a guess." fix="A yield forecast from area, crop and year." />
 </Section>
 
-<Section n="02" id="how-it-works" title="Three models behind one API.">
+<Section id="how-it-works" title="Three models behind one API.">
 
 The React dashboard sends leaf images, soil values or farm details to a **FastAPI** server. The server validates each request and routes it to the right engine: an EfficientNet CNN for diseases, a voting ensemble for crops, or an XGBoost regressor for yield.
 
@@ -15,19 +15,19 @@ The React dashboard sends leaf images, soil values or farm details to a **FastAP
 
 </Section>
 
-<Section n="03" id="highlights" title="The three smartest parts.">
-  <Highlight kicker="Disease detection" title="See what the model saw." image={0}>
+<Section id="highlights" title="The three smartest parts.">
+  <Highlight title="See what the model saw." image={0}>
     I fine-tuned **EfficientNet-B0** on 115K+ leaf images to detect 52 diseases (94.59% validation accuracy). Grad-CAM heatmaps show which part of the leaf drove each call, and low-confidence predictions are flagged.
   </Highlight>
-  <Highlight kicker="Crop recommendation" title="Three models vote." image={1}>
+  <Highlight title="Three models vote on the crop." image={1}>
     A soft-voting ensemble of **Random Forest, XGBoost and LightGBM** recommends the top 3 crops from soil and climate data, with 99.55% test accuracy across 22 crops.
   </Highlight>
-  <Highlight kicker="Gemini assistant" title="Advice in plain language." image={2}>
+  <Highlight title="Advice in plain language." image={2}>
     Gemini turns predictions into fertiliser, prevention and irrigation advice, and answers open-ended farming questions in a chat. The interface works in **multiple languages**.
   </Highlight>
 </Section>
 
-<Section n="04" id="results" title="What came out of it.">
+<Section id="results" title="What came out of it.">
 <Results>
 
 - Three models (a vision CNN, an ensemble classifier and an XGBoost regressor, **R² 0.88** for yield) under one API, with a React dashboard.
