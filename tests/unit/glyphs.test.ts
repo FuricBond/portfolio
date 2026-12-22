@@ -12,5 +12,10 @@ test.each(GLYPHS)('%s draws a stable dot picture that stays inside the frame', (
     expect(y).toBeGreaterThan(0);
     expect(y).toBeLessThan(100);
   });
-  expect(a.some((p) => p.accent)).toBe(true);
+  expect(a.some((p) => p.ink === 'accent')).toBe(true);
+});
+
+test('only the leaf has a hot spot, like a Grad-CAM heatmap', () => {
+  const hot = GLYPHS.filter((g) => glyphPaths(g).some((p) => p.ink === 'hot'));
+  expect(hot).toEqual(['leaf']);
 });

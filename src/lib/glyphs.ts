@@ -4,7 +4,9 @@
  */
 export const GLYPHS = ['route', 'leaf', 'match'] as const;
 export type Glyph = (typeof GLYPHS)[number];
-export type GlyphPath = { d: string; width: number; accent: boolean };
+/** `tint` is the project's pale shade, `hot` the amber end of the heat scale. */
+export type Ink = 'accent' | 'tint' | 'hot';
+export type GlyphPath = { d: string; width: number; ink: Ink };
 
 /** The picture's coordinate space (16:10, like the screenshots). */
 export const GLYPH_W = 160;
@@ -13,8 +15,8 @@ export const GLYPH_H = 100;
 const STEP = 2.2;
 const LEVELS = 5;
 
-type Sample = { v: number; accent: boolean };
-const NONE: Sample = { v: 0, accent: false };
+type Sample = { v: number; ink: Ink };
+const NONE: Sample = { v: 0, ink: 'tint' };
 
 const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 const smooth = (edge0: number, edge1: number, x: number) => {
@@ -50,9 +52,9 @@ const ROUTE: [number, number][] = [
 ];
 function route(x: number, y: number): Sample {
   const start = pin(x, y, 30, 76, 8);
-  if (start < 0) return { v: 0.75, accent: false };
+  if (start < 0) return { v: 0.75, ink: 'tint' };
   const end = pin(x, y, 126, 70, 14);
-  if (end < 0) return { v: 1, accent: true };
+  if (end < 0) return { v: 1, ink: 'accent' };
 
   let best = 99;
   let along = 0;
@@ -69,29 +71,29 @@ function route(x: number, y: number): Sample {
     }
     walked += len;
   }
-  if (best < 2.4) return { v: 0.95, accent: along < walked * 0.62 };
+  if (best < 2.4) return { v: 0.95, ink: along < walked * 0.62 ? 'accent' : 'tint' };
   // City blocks between the streets.
   const street = Math.min(Math.abs(((x + 9) % 34) - 17), Math.abs(((y + 15) % 26) - 13));
-  return street > 3.5 ? { v: 0.16, accent: false } : NONE;
+  return street > 3.5 ? { v: 0.16, ink: 'tint' } : NONE;
 }
 
-/** Smart Agriculture: a leaf with the warm spot a Grad-CAM heatmap would mark. */
+/** Smart Agriculture: a leaf in the project colour, with the spot a Grad-CAM heatmap would mark glowing amber. */
 function leaf(x: number, y: number): Sample {
   const a = -0.5;
   const dx = x - 80;
   const dy = y - 50;
   const u = (dx * Math.cos(a) - dy * Math.sin(a)) / 56;
   const w = (dx * Math.sin(a) + dy * Math.cos(a)) / 56;
-  if (u > -1.32 && u <= -0.98 && Math.abs(w) < 0.025) return { v: 0.8, accent: false };
+  if (u > -1.32 && u <= -0.98 && Math.abs(w) < 0.025) return { v: 0.8, ink: 'accent' };
   if (Math.abs(u) >= 1) return NONE;
   const half = 0.5 * Math.pow(1 - u * u, 0.8) * (1 - 0.22 * u);
   if (Math.abs(w) > half) return NONE;
   if (Math.abs(w) < 0.022) return NONE;
   const vein = Math.abs((((u - Math.abs(w) * 0.75 + 2) * 4.6) % 1) - 0.5);
-  if (vein < 0.09) return { v: 0.14, accent: false };
+  if (vein < 0.09) return { v: 0.14, ink: 'accent' };
   const spot = Math.hypot(u - 0.22, (w + 0.17) * 1.15);
-  if (spot < 0.25) return { v: 1 - spot * 1.4, accent: true };
-  return { v: (w < 0 ? 0.82 : 0.52) * (0.6 + 0.4 * smooth(0, 0.12, half - Math.abs(w))), accent: false };
+  if (spot < 0.25) return { v: 1 - spot * 1.4, ink: 'hot' };
+  return { v: (w < 0 ? 0.82 : 0.52) * (0.6 + 0.4 * smooth(0, 0.12, half - Math.abs(w))), ink: 'accent' };
 }
 
 /** Lost & Found: the same backpack in two photos, lined up. */
@@ -106,12 +108,12 @@ function bag(x: number, y: number, cx: number, cy: number): number {
 }
 function match(x: number, y: number): Sample {
   const lost = bag(x, y, 48, 54);
-  if (lost) return { v: lost, accent: false };
+  if (lost) return { v: lost, ink: 'tint' };
   const found = bag(x, y, 112, 54);
-  if (found) return { v: found, accent: true };
+  if (found) return { v: found, ink: 'accent' };
   // Dotted lines joining the keypoints both photos share.
   for (const ky of [38, 54, 70]) {
-    if (Math.abs(y - ky) < STEP / 2 && x > 70 && x < 90) return { v: 0.45, accent: false };
+    if (Math.abs(y - ky) < STEP / 2 && x > 70 && x < 90) return { v: 0.45, ink: 'tint' };
   }
   return NONE;
 }
@@ -123,11 +125,11 @@ export function glyphPaths(name: Glyph): GlyphPath[] {
   const paths = new Map<string, GlyphPath>();
   for (let y = STEP; y < GLYPH_H - 1; y += STEP) {
     for (let x = STEP; x < GLYPH_W - 1; x += STEP) {
-      const { v, accent } = picture(x, y);
+      const { v, ink } = picture(x, y);
       if (v < 0.08) continue;
       const level = Math.ceil(clamp(v) * LEVELS);
-      const key = `${accent}-${level}`;
-      const path = paths.get(key) ?? { d: '', width: Number((0.35 + (level / LEVELS) * 1.45).toFixed(2)), accent };
+      const key = `${ink}-${level}`;
+      const path = paths.get(key) ?? { d: '', width: Number((0.35 + (level / LEVELS) * 1.45).toFixed(2)), ink };
       path.d += `M${x.toFixed(1)} ${y.toFixed(1)}h0`;
       paths.set(key, path);
     }
