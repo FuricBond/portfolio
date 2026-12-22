@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
+const CASES = ['/work/research-connect-ai', '/work/etaflow', '/work/smart-agriculture', '/work/lost-and-found'];
 const AVAILABILITY = 'Open to ML & MLOps internships · Summer 2027';
 
 /** Lines whose mask is too short to show letters that hang below the baseline (g, y, p). */
@@ -40,6 +41,16 @@ test('recruiters see the role and the dates in the hero and the contact section'
   await expect(badge).toBeInViewport();
   await expect(page.locator('#contact').getByText(AVAILABILITY)).toHaveCount(1);
 });
+
+for (const route of CASES) {
+  test(`case study ends with a way to get in touch: ${route}`, async ({ page }) => {
+    await page.goto(route);
+    const cta = page.getByRole('region', { name: /hiring/i });
+    await expect(cta).toContainText(AVAILABILITY);
+    await expect(cta.getByRole('link', { name: /email/i })).toHaveAttribute('href', 'mailto:vidaldeo2006@gmail.com');
+    await expect(cta.getByRole('link', { name: /résumé/i })).toHaveAttribute('href', '/resume.pdf');
+  });
+}
 
 test('on phones no portrait dots sit behind the hero text', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'mobile only');

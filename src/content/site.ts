@@ -111,6 +111,12 @@ export const journey = [
   { year: 'SUMMER 2027', title: 'An internship where I ship ML to production', sub: "That's where you come in." },
 ];
 
+/** Closes every case study. */
+export const caseCta = {
+  title: 'Hiring for summer 2027?',
+  body: "I'm looking for an internship where I can ship ML to production. Happy to walk you through this project.",
+};
+
 export const contact = {
   email: 'vidaldeo2006@gmail.com',
   githubUrl: 'https://github.com/FuricBond',

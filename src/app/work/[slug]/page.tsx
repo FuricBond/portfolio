@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { CaseContact } from '@/components/case-study/CaseContact';
 import { CaseHeader } from '@/components/case-study/CaseHeader';
 import { CaseNumbers } from '@/components/case-study/CaseNumbers';
 import { Highlight } from '@/components/case-study/Highlight';
@@ -49,6 +50,7 @@ export default async function CaseStudyPage({ params }: PageProps<'/work/[slug]'
           <Body components={components} />
         </article>
       </div>
+      <CaseContact />
       <NextProject project={getNextProject(project.slug)} />
     </main>
   );
