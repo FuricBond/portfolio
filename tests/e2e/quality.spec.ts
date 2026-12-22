@@ -18,9 +18,12 @@ for (const route of ROUTES) {
     test('no sideways page scroll on phones', async ({ page }, info) => {
       test.skip(info.project.name !== 'mobile', 'mobile only');
       await page.goto(route);
-      await page.waitForTimeout(500);
-      const { sw, iw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
-      expect(sw).toBeLessThanOrEqual(iw);
+      for (const width of [375, 320]) {
+        await page.setViewportSize({ width, height: 812 });
+        await page.waitForTimeout(500);
+        // Compare with the real screen: on phones innerWidth grows to fit an overflowing page, hiding the bug.
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      }
     });
 
     test('with motion off nothing loops or pins and every heading shows', async ({ page }, info) => {
