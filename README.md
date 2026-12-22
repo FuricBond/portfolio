@@ -25,7 +25,7 @@ npm run lint
 npm test             # unit tests (Vitest)
 npx playwright test  # browser tests: desktop, phone (375px) and reduced-motion
 npm run build
-npm run lighthouse   # Lighthouse, mobile settings; needs a build first
+npm run lighthouse   # Lighthouse, mobile settings; needs a build first. Compare only runs with a similar computer speed
 npm run check:launch # fails while any TODO(vidal) is left in the content
 ```
 

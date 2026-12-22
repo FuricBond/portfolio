@@ -1,6 +1,8 @@
 // Lighthouse gate (mobile) without chrome-launcher: Playwright's Chromium exposes a debugging port
 // and Lighthouse connects to it. Requires `npm run build` first.
 //   node scripts/lighthouse.mjs
+// Lighthouse imitates a phone by slowing this computer 4×, so the same build scores lower when the computer itself
+// runs slower. The printed computer speed tells whether two runs can be compared.
 import { spawn } from 'node:child_process';
 import { chromium } from '@playwright/test';
 import lighthouse from 'lighthouse';
@@ -31,7 +33,7 @@ try {
     const { lhr } = await lighthouse(url, { port: DEBUG_PORT, output: 'json', logLevel: 'error' });
     const scores = Object.fromEntries(Object.keys(MIN).map((k) => [k, lhr.categories[k].score]));
     const bad = Object.entries(MIN).filter(([k, min]) => scores[k] < min);
-    console.log(`${bad.length ? '✘' : '✔'} ${url}  ${Object.entries(scores).map(([k, v]) => `${k} ${Math.round(v * 100)}`).join(' · ')}`);
+    console.log(`${bad.length ? '✘' : '✔'} ${url}  ${Object.entries(scores).map(([k, v]) => `${k} ${Math.round(v * 100)}`).join(' · ')}  (computer speed ${Math.round(lhr.environment.benchmarkIndex)})`);
     for (const [k] of bad) {
       failed = true;
       const audits = Object.values(lhr.audits)
