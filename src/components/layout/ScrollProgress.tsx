@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-/** 3px accent bar at the very top, scaled to how far the page has been scrolled. */
+/** 3px bar at the very top, scaled to how far the page has been scrolled. */
 export function ScrollProgress() {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -32,7 +32,7 @@ export function ScrollProgress() {
       ref={ref}
       data-testid="scroll-progress"
       aria-hidden
-      className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-accent"
+      className="fixed inset-x-0 top-0 z-[60] heat-bar h-[3px] origin-left"
       style={{ transform: 'scaleX(0)' }}
     />
   );
