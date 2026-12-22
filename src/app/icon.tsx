@@ -1,10 +1,11 @@
 import { ImageResponse } from 'next/og';
 import { ogFonts } from '@/lib/og';
+import { COLORS } from '@/lib/palette';
 
 export const size = { width: 64, height: 64 };
 export const contentType = 'image/png';
 
-/** "VD" monogram, accent on background. */
+/** "VD" monogram, charcoal on amber. */
 export default async function Icon() {
   return new ImageResponse(
     (
@@ -15,9 +16,9 @@ export default async function Icon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#07060b',
+          background: COLORS.hot,
           borderRadius: 14,
-          color: '#a07bff',
+          color: COLORS.bg,
           fontSize: 34,
           fontWeight: 700,
           letterSpacing: -2,
